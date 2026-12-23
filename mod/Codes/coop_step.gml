@@ -207,6 +207,46 @@ if (coop_state == 2)
         steam_net_accept_p2p_session(coop_peer);
     }
 
+    if (coop_last_seen > st_since && current_time - coop_last_seen > 3000 && current_time - st_fix > 3000)
+    {
+        st_fix = current_time;
+        if (!coop_leader && current_time - coop_last_seen > 9000)
+        {
+            steam_net_close_p2p_session(coop_peer);
+        }
+        steam_net_accept_p2p_session(coop_peer);
+    }
+    for (var _fs = 0; _fs < 2; _fs++)
+    {
+        if (ds_list_size(fq_buf) > 0)
+        {
+            var _fb = ds_list_find_value(fq_buf, 0);
+            var _fl = buffer_get_size(_fb);
+            var _fn = min(800, _fl - fq_pos * 800);
+            buffer_seek(fr_out, 0, 0);
+            buffer_write(fr_out, 1, 199);
+            buffer_write(fr_out, 1, 17);
+            buffer_write(fr_out, 1, 15);
+            buffer_write(fr_out, 6, coop_uid);
+            buffer_write(fr_out, 11, ds_list_find_value(fq_tag, 0));
+            buffer_write(fr_out, 3, _fl);
+            buffer_write(fr_out, 3, fq_pos);
+            buffer_write(fr_out, 3, _fn);
+            var _fp = buffer_tell(fr_out);
+            buffer_copy(_fb, fq_pos * 800, _fn, fr_out, _fp);
+            steam_net_packet_set_type(0);
+            steam_net_packet_send(coop_peer, fr_out, _fp + _fn);
+            fq_pos += 1;
+            if (fq_pos * 800 >= _fl)
+            {
+                buffer_delete(_fb);
+                ds_list_delete(fq_buf, 0);
+                ds_list_delete(fq_tag, 0);
+                fq_pos = 0;
+            }
+        }
+    }
+
     var _guard = 0;
     while (_guard < 64 && steam_net_packet_receive())
     {
@@ -254,9 +294,27 @@ if (coop_send_in <= 0)
     coop_sent++;
 }
 
-if (current_time - coop_last_seen > 5000)
+st_lim = 5000;
+if (instance_exists(o_player) && !coop_nowait && instance_exists(o_coop_act))
+{
+    if (coop_leader)
+    {
+        st_lim = 20000;
+    }
+    else
+    {
+        if (w_joined && !o_coop_act.lost_skip)
+        {
+            st_lim = 63000;
+        }
+    }
+}
+if (current_time - coop_last_seen > st_lim)
 {
     ghost_room = -1;
+}
+if (current_time - coop_last_seen > 5000)
+{
     if (coop_state == 3)
     {
         coop_msg = "LAN port " + string(coop_port) + ", waiting for the other game. End - stop";
@@ -264,9 +322,9 @@ if (current_time - coop_last_seen > 5000)
     else
     {
         coop_msg = "Friend is in the lobby, connecting " + string(floor((current_time - st_since) / 1000)) + " s (packets " + string(st_raw) + "). End - leave";
-        if (st_ver != 0 && st_ver != 15)
+        if (st_ver != 0 && st_ver != 17)
         {
-            coop_msg = "DIFFERENT MOD VERSIONS (friend " + string(st_ver) + ", you 15). Install the same coop.win";
+            coop_msg = "DIFFERENT MOD VERSIONS (friend " + string(st_ver) + ", you 17). Install the same coop.win";
         }
     }
 }

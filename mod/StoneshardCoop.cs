@@ -9,7 +9,7 @@ namespace StoneshardCoop
         public override string Author => "Bohdan";
         public override string Name => "StoneshardCoop";
         public override string Description => "Co-op test, stage 4: shared world, enemies fight both players.";
-        public override string Version => "0.23.0.0";
+        public override string Version => "0.26.0.0";
         public override string TargetVersion => "0.9.4.25";
 
         public override void PatchMod()
@@ -45,6 +45,11 @@ namespace StoneshardCoop
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_event.gml"), EventType.Other, 12);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_todo.gml"), EventType.Other, 13);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_hurt.gml"), EventType.Other, 14);
+            Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_fxsend.gml"), EventType.Other, 15);
+            Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_fxread.gml"), EventType.Other, 16);
+            Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_fxask.gml"), EventType.Other, 17);
+            Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_log.gml"), EventType.Other, 18);
+            Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_doors.gml"), EventType.Other, 19);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_draw.gml"), EventType.Draw, 0);
             Msl.AddNewEvent(net, ModFiles.GetCode("coop_create.gml"), EventType.Create, 0);
             Msl.AddNewEvent(net, ModFiles.GetCode("coop_step.gml"), EventType.Step, 0);
@@ -101,6 +106,10 @@ namespace StoneshardCoop
             Msl.LoadGML("gml_GlobalScript_instance_destroy_enemy_not_execute")
                 .MatchFrom("function instance_destroy_enemy_not_execute(\n{")
                 .InsertBelow("    if (variable_global_exists(\"coop_guest\"))\n    {\n        with (o_coop_net)\n        {\n            if (coop_leader && coop_state >= 2)\n                ds_map_set(h_left, string(real(other.id)), 1);\n        }\n    }")
+                .Save();
+            Msl.LoadGML("gml_GlobalScript_scr_states_duration_dec")
+                .MatchFrom("function scr_states_duration_dec(\n{")
+                .InsertBelow("    if (variable_global_exists(\"coop_hold\"))\n    {\n        if (global.coop_hold)\n        {\n            var _ct = argument[0];\n            if (instance_exists(_ct))\n            {\n                if (ds_map_exists(o_coop_net.m_rev, string(real(_ct.id))))\n                    return 0;\n            }\n        }\n    }")
                 .Save();
             Msl.LoadGML("gml_GlobalScript_scr_actionsLogUpdate")
                 .MatchFrom("function scr_actionsLogUpdate(\n{")

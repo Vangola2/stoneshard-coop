@@ -1,5 +1,48 @@
 var _net = o_coop_net.id;
 var _now = current_time;
+if (lg_time == 0 || lg_state == "")
+{
+    if (file_exists("coop_log.txt"))
+    {
+        var _sz = file_bin_open("coop_log.txt", 0);
+        var _big = file_bin_size(_sz);
+        file_bin_close(_sz);
+        if (_big > 400000)
+        {
+            file_delete("coop_log.txt");
+        }
+    }
+    lg_text = "===== game started, mod 0.26";
+    event_user(8);
+}
+if (_now - lg_time > 1500)
+{
+    lg_text = "my game froze for " + string(_now - lg_time) + " ms";
+    event_user(8);
+}
+lg_time = _now;
+var _age0 = _now - _net.coop_last_seen;
+if (_net.coop_state >= 2 && lg_seen && _age0 > 1500)
+{
+    lg_gap = _age0;
+}
+else
+{
+    if (lg_gap > 0 && _net.coop_state >= 2)
+    {
+        lg_text = "no packets from the friend for " + string(lg_gap) + " ms, queue " + string(ds_list_size(_net.fq_buf)) + ", world part " + string(_net.mir_size);
+        event_user(8);
+    }
+    lg_gap = 0;
+}
+lg_seen = (_net.coop_last_seen > 0);
+var _ls = "state " + string(_net.coop_state) + ", host " + string(_net.coop_leader) + ", together " + string(_net.coop_same) + ", mobs shared " + string(_net.m_ready) + ", friend room " + string(_net.ghost_room) + ", my room " + room_get_name(room);
+if (_ls != lg_state)
+{
+    lg_state = _ls;
+    lg_text = _ls;
+    event_user(8);
+}
 if (!instance_exists(o_player) || !instance_exists(o_controller))
 {
     f_room = -4;
@@ -8,6 +51,7 @@ if (!instance_exists(o_player) || !instance_exists(o_controller))
     ds_map_clear(tr_map);
     ds_map_clear(hv_map);
     ds_map_clear(hv_inst);
+    ds_map_clear(dr_map);
     tr_ready = 0;
     dn_on = 0;
     if (!instance_exists(o_player))
@@ -26,6 +70,7 @@ if (!instance_exists(o_player) || !instance_exists(o_controller))
         global.playerNoDeathMode = 0;
     }
     global.coop_traps = 0;
+    global.coop_hold = 0;
     exit;
 }
 
@@ -42,11 +87,19 @@ if (f_room != o_controller.id || f_key != _key)
     ds_map_clear(tr_map);
     ds_map_clear(hv_map);
     ds_map_clear(hv_inst);
+    ds_map_clear(dr_map);
     tr_ready = 0;
     at_prev = o_player.diss;
 }
 f_age += 1;
 global.coop_traps = (_net.coop_same && !_net.coop_leader && _net.w_joined);
+global.coop_hold = (_net.coop_same && !_net.coop_leader && _net.m_ready);
+fx_tick -= 1;
+if (fx_tick <= 0)
+{
+    fx_tick = 12;
+    event_user(5);
+}
 
 if (_net.coop_state < 2)
 {
@@ -338,6 +391,7 @@ else
     if (!rs_done && _net.coop_leader)
     {
         rs_done = 1;
+        dr_all = 1;
         var _cnt = 0;
         for (var _lg = ds_list_size(br_log) - 1; _lg >= 0; _lg--)
         {
@@ -383,6 +437,10 @@ else
     }
 }
 
+if (f_age > 60 && (f_age mod 6) == 0)
+{
+    event_user(9);
+}
 todo_tick -= 1;
 if (todo_tick <= 0 && f_age > 70 && ds_list_size(todo) > 0)
 {

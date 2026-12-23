@@ -361,15 +361,20 @@ for (var _i = 0; _i < _num; _i++)
                         }
                         if (_code == "5")
                         {
-                            var _nx = real(_parts[2]);
-                            var _ny = real(_parts[3]);
-                            if (astar_get_cell(o_controller.newgrid, floor(_nx / 26), floor(_ny / 26)) >= 0)
+                            for (var _mq = ds_list_size(mv_id) - 1; _mq >= 0; _mq--)
                             {
-                                with (_tgt)
+                                if (ds_list_find_value(mv_id, _mq) == _tgt)
                                 {
-                                    scr_change_coordinat(_nx, _ny);
+                                    ds_list_delete(mv_id, _mq);
+                                    ds_list_delete(mv_x, _mq);
+                                    ds_list_delete(mv_y, _mq);
+                                    ds_list_delete(mv_t, _mq);
                                 }
                             }
+                            ds_list_add(mv_id, _tgt);
+                            ds_list_add(mv_x, real(_parts[2]));
+                            ds_list_add(mv_y, real(_parts[3]));
+                            ds_list_add(mv_t, current_time);
                         }
                         if (_code == "6")
                         {

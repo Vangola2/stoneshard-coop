@@ -102,6 +102,18 @@ if (lost_lock)
     scr_draw_text_transformed_shadow(_cx, _cy + 58, _l, 1, 1, 0, make_colour_rgb(230, 170, 60), 1);
     scr_draw_text_transformed_shadow(_cx, _cy + 72, _m, 0.5, 0.5, 0, make_colour_rgb(200, 200, 200), 1);
 }
+else if (lost && _net.coop_leader && _net.coop_same)
+{
+    var _hl = "NO CONNECTION WITH THE FRIEND, waiting for him";
+    var _hm = "Delete - do not wait";
+    if (_ru)
+    {
+        _hl = "НЕТ СВЯЗИ С ДРУГОМ, жду его";
+        _hm = "Delete - не ждать";
+    }
+    scr_draw_text_transformed_shadow(_cx, _cy + 58, _hl, 1, 1, 0, make_colour_rgb(230, 170, 60), 1);
+    scr_draw_text_transformed_shadow(_cx, _cy + 72, _hm, 0.5, 0.5, 0, make_colour_rgb(200, 200, 200), 1);
+}
 else
 {
     if (lk_note)
@@ -197,7 +209,16 @@ if (_net.coop_state >= 2 && pp_seen)
         }
         else
         {
-            if (_net.ghost_down)
+            if (_net.ghost_own && _net.coop_leader)
+            {
+                _st = "in his OWN world";
+                if (_ru)
+                {
+                    _st = "в СВОЕМ мире, не в твоем";
+                }
+                _col = make_colour_rgb(230, 170, 60);
+            }
+            else if (_net.ghost_down)
             {
                 _st = "DOWN, turns left: " + string(_net.ghost_left);
                 if (_ru)

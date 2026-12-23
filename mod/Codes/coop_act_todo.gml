@@ -121,6 +121,119 @@ for (var _i = 0; _i < ds_list_size(todo); _i++)
                 }
             }
         }
+        if (object_exists(_obj) && _p[0] == "19")
+        {
+            var _w = _p[5];
+            var _thing = -4;
+            with (_obj)
+            {
+                if (object_index == _obj && point_distance(x, y, _x, _y) < 6)
+                {
+                    _thing = id;
+                }
+            }
+            if (string_char_at(_w, 1) == "D" && _thing != -4 && object_is_ancestor(_obj, o_door_parent))
+            {
+                if (_w == "DX")
+                {
+                    ds_map_delete(dr_map, string(real(_thing)));
+                    _thing.destroyed = 1;
+                }
+                else
+                {
+                    var _need = (string_char_at(_w, 2) == "1");
+                    var _lk = (string_char_at(_w, 3) == "1");
+                    var _crypt = object_is_ancestor(_obj, o_cryptdoor_parent);
+                    var _busy = 0;
+                    if (!_need)
+                    {
+                        with (o_unit)
+                        {
+                            if (floor(xx / 26) == floor(_x / 26) && floor(yy / 26) == floor(_y / 26))
+                            {
+                                _busy = 1;
+                            }
+                        }
+                    }
+                    with (_thing)
+                    {
+                        var _cur = (is_execute > 0);
+                        if (image_speed > 0)
+                        {
+                            _cur = 1;
+                        }
+                        if (image_speed < 0)
+                        {
+                            _cur = 0;
+                        }
+                        is_lock = _lk;
+                        if (_need && !_cur)
+                        {
+                            bugsSpawned = 1;
+                            is_lock = 0;
+                            if (_crypt)
+                            {
+                                scr_audio_play_at(snd_cryptdoor_vertical);
+                                image_speed = 1;
+                                mask_index = s_empty;
+                            }
+                            else
+                            {
+                                scr_audio_play_at(sound_open);
+                                image_speed = 0.5;
+                                is_visisble_lock = 0;
+                            }
+                        }
+                        if (!_need && _cur && !_busy && !_crypt)
+                        {
+                            scr_audio_play_at(sound_close);
+                            image_speed = -0.5;
+                        }
+                        var _end = (is_execute > 0);
+                        if (image_speed > 0)
+                        {
+                            _end = 1;
+                        }
+                        if (image_speed < 0)
+                        {
+                            _end = 0;
+                        }
+                        coop_dv = "D" + string(real(_end)) + string(real(is_lock > 0));
+                    }
+                }
+            }
+            if (string_char_at(_w, 1) == "F" && object_is_ancestor(_obj, o_campfire_parent))
+            {
+                var _lit = (string_char_at(_w, 2) == "1");
+                if (_thing == -4 && _obj == o_campfire_crafted)
+                {
+                    _thing = instance_create_depth(_x, _y, 0, o_campfire_crafted);
+                    if (instance_exists(_thing))
+                    {
+                        _thing.image_speed = 0;
+                        _thing.coop_dv = "F0";
+                    }
+                }
+                if (_thing != -4)
+                {
+                    with (_thing)
+                    {
+                        if (_lit && image_speed == 0)
+                        {
+                            scr_audio_play_at(snd_kindle_fire);
+                            image_speed = 0.8;
+                        }
+                        if (!_lit && image_speed != 0)
+                        {
+                            scr_audio_play_at(snd_kindle_fire_off);
+                            image_speed = 0;
+                            image_index = 0;
+                        }
+                        coop_dv = _w;
+                    }
+                }
+            }
+        }
         if (object_exists(_obj) && _p[0] == "16")
         {
             if (object_is_ancestor(_obj, o_trap))

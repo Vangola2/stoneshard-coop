@@ -181,6 +181,12 @@ for (var i = 0; i < _n; i++)
                     {
                         _p.last_attacker = -4;
                     }
+                    if (!_p.is_o_NPC_ancestor && _x > 0 && _y > 0 && (_p.xx != _x || _p.yy != _y))
+                    {
+                        scr_change_coordinat(_x, _y, _p, 1, 1, 0, 0);
+                        _p.coop_x = _p.xx;
+                        _p.coop_y = _p.yy;
+                    }
                     _p.HP = 0;
                 }
                 else

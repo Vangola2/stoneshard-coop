@@ -1,8 +1,16 @@
 if (coop_same && coop_leader)
 {
-    if (h_room != room)
+    var _hk = room_get_name(room) + "_" + string(global.playerGridX) + "_" + string(global.playerGridY) + "_" + string(global.floor_counter) + "_" + string(real(o_controller.id));
+    if (h_room != room || h_key != _hk)
     {
         h_room = room;
+        h_key = _hk;
+        ds_map_clear(h_px);
+        ds_map_clear(h_py);
+        ds_list_clear(mv_id);
+        ds_list_clear(mv_x);
+        ds_list_clear(mv_y);
+        ds_list_clear(mv_t);
         ds_list_clear(h_ids);
         ds_map_clear(h_dead);
         ds_map_clear(h_left);
@@ -11,6 +19,66 @@ if (coop_same && coop_leader)
         ds_map_clear(h_npo);
         ds_map_clear(h_npx);
         ds_map_clear(h_npy);
+    }
+    for (var _m = 0; _m < ds_list_size(mv_id); _m++)
+    {
+        var _a = ds_list_find_value(mv_id, _m);
+        var _ax = ds_list_find_value(mv_x, _m);
+        var _ay = ds_list_find_value(mv_y, _m);
+        var _fin = (current_time - ds_list_find_value(mv_t, _m) > 2500);
+        if (!instance_exists(_a))
+        {
+            _fin = 1;
+        }
+        else if (_a.HP <= 0 || (floor(_a.xx / 26) == floor(_ax / 26) && floor(_a.yy / 26) == floor(_ay / 26)))
+        {
+            _fin = 1;
+        }
+        if (!_fin)
+        {
+            var _cx = floor(_ax / 26);
+            var _cy = floor(_ay / 26);
+            if (_cx < 0 || _cy < 0 || _cx >= ds_grid_width(o_controller.posgrid) || _cy >= ds_grid_height(o_controller.posgrid))
+            {
+                _fin = 1;
+            }
+            else if (astar_get_cell(o_controller.newgrid, _cx, _cy) >= 0)
+            {
+                with (_a)
+                {
+                    scr_change_coordinat(_ax, _ay);
+                }
+                _fin = 1;
+            }
+            else
+            {
+                var _b = ds_grid_get(o_controller.posgrid, _cx, _cy);
+                if (!is_undefined(_b) && instance_exists(_b))
+                {
+                    if (_b != _a.id && object_is_ancestor(_b.object_index, o_enemy) && !_b.is_o_NPC_ancestor && !_a.is_o_NPC_ancestor && _b.HP > 0)
+                    {
+                        var _ox = _a.xx;
+                        var _oy = _a.yy;
+                        scr_change_coordinat(_ax, _ay, _a.id);
+                        scr_change_coordinat(_ox, _oy, _b.id);
+                        ds_grid_set(o_controller.posgrid, floor(_a.xx / 26), floor(_a.yy / 26), _a.id);
+                        scr_collision_add_enemy(o_controller.newgrid, floor(_a.xx / 26), floor(_a.yy / 26));
+                        ds_grid_set(o_controller.posgrid, floor(_b.xx / 26), floor(_b.yy / 26), _b.id);
+                        scr_collision_add_enemy(o_controller.newgrid, floor(_b.xx / 26), floor(_b.yy / 26));
+                        coop_dbg = "friend swapped two enemies";
+                        _fin = 1;
+                    }
+                }
+            }
+        }
+        if (_fin)
+        {
+            ds_list_delete(mv_id, _m);
+            ds_list_delete(mv_x, _m);
+            ds_list_delete(mv_y, _m);
+            ds_list_delete(mv_t, _m);
+            _m -= 1;
+        }
     }
     h_tick -= 1;
     if (h_tick <= 0)
@@ -125,6 +193,11 @@ if (coop_same && coop_leader)
                 if (_id.HP > 0)
                 {
                     _alive = 1;
+                    if (!_id.is_o_NPC_ancestor)
+                    {
+                        ds_map_set(h_px, string(real(_id)), _id.xx);
+                        ds_map_set(h_py, string(real(_id)), _id.yy);
+                    }
                     var _la = _id.last_attacker;
                     if (is_player(_la) || ds_map_exists(h_applied, string(real(_id))))
                     {
@@ -145,6 +218,10 @@ if (coop_same && coop_leader)
                 {
                     ds_map_add(h_dead, string(real(_id)), current_time);
                 }
+                if (current_time - coop_last_seen > 700)
+                {
+                    ds_map_set(h_dead, string(real(_id)), current_time);
+                }
                 if (current_time - ds_map_find_value(h_dead, string(real(_id))) > 3000)
                 {
                     ds_map_delete(h_dead, string(real(_id)));
@@ -164,7 +241,7 @@ if (coop_same && coop_leader)
             var _n = min(28, _total - _pos);
             buffer_seek(coop_out, 0, 0);
             buffer_write(coop_out, 1, 199);
-            buffer_write(coop_out, 1, 15);
+            buffer_write(coop_out, 1, 17);
             buffer_write(coop_out, 1, 2);
             buffer_write(coop_out, 6, coop_uid);
             buffer_write(coop_out, 6, room);
@@ -220,6 +297,11 @@ if (coop_same && coop_leader)
                     {
                         _hp = -1;
                     }
+                    if (ds_map_exists(h_px, _ek))
+                    {
+                        _ex = ds_map_find_value(h_px, _ek);
+                        _ey = ds_map_find_value(h_py, _ek);
+                    }
                     if (ds_map_exists(h_npo, _ek))
                     {
                         _obj = ds_map_find_value(h_npo, _ek);
@@ -249,9 +331,15 @@ if (coop_same && coop_leader)
 }
 else
 {
-    if (h_room == room)
+    if (!coop_leader || (coop_state != 2 && coop_state != 3) || !instance_exists(o_player) || !instance_exists(o_controller))
     {
-        ds_list_clear(h_ids);
+        h_room = -1;
     }
-    h_room = -1;
+    else
+    {
+        if (h_key != room_get_name(room) + "_" + string(global.playerGridX) + "_" + string(global.playerGridY) + "_" + string(global.floor_counter) + "_" + string(real(o_controller.id)))
+        {
+            h_room = -1;
+        }
+    }
 }

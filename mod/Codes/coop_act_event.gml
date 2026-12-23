@@ -1,6 +1,6 @@
 var _net = o_coop_net.id;
 var _code = ev_p[0];
-if (_code == "15" || _code == "16" || _code == "18")
+if (_code == "15" || _code == "16" || _code == "18" || _code == "19")
 {
     if (ds_list_size(todo) > 2000)
     {
@@ -8,7 +8,7 @@ if (_code == "15" || _code == "16" || _code == "18")
     }
     ds_list_add(todo, _code + "|" + ev_p[1] + "|" + ev_p[2] + "|" + ev_p[3] + "|" + ev_p[4] + "|" + ev_p[5] + "|");
     todo_tick = 0;
-    if (_code != "16")
+    if (_code != "16" && (_code != "19" || ev_p[5] == "DX"))
     {
         ds_list_add(br_log, _code + "|" + ev_p[1] + "|" + ev_p[2] + "|" + ev_p[3] + "|" + ev_p[4] + "|" + ev_p[5] + "|");
     }

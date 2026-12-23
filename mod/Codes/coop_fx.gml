@@ -25,6 +25,10 @@ if (coop_same && !coop_leader && m_ready && m_room == room && instance_exists(o_
                         }
                         _b.coop_d = _b.duration;
                         _b.coop_s = _b.stage;
+                        if (_new)
+                        {
+                            _b.coop_t1 = current_time;
+                        }
                         if (_new && string_pos("o_db_inj", _bn) == 0 && _bn != "o_db_knockbacked")
                         {
                             var _own = _b.owner;
@@ -54,7 +58,7 @@ if (coop_same && !coop_leader && m_ready && m_room == room && instance_exists(o_
                 ds_list_add(ev_q, "5|0|" + string(_p.xx) + "|" + string(_p.yy) + "|" + _u + "|0|");
                 _p.coop_x = _p.xx;
                 _p.coop_y = _p.yy;
-                _p.coop_hold = current_time + 900;
+                _p.coop_hold = current_time + 1500;
             }
             var _bk = ds_map_find_first(_p.Body_Parts_map);
             while (!is_undefined(_bk))
@@ -66,6 +70,7 @@ if (coop_same && !coop_leader && m_ready && m_room == room && instance_exists(o_
                     var _was = variable_instance_get(_p, _vn);
                     if (_cur < _was - 0.01)
                     {
+                        _p.coop_bt = current_time;
                         ds_list_add(ev_q, "6|" + _bk + "|" + string_format(_was - _cur, 1, 3) + "|0|" + _u + "|0|");
                     }
                 }
@@ -88,7 +93,7 @@ if (ds_list_size(ev_q) > 0 && ev_wait <= 0 && current_time - coop_last_seen < 50
     var _cnt = min(20, ds_list_size(ev_q));
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 15);
+    buffer_write(coop_out, 1, 17);
     buffer_write(coop_out, 1, 12);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 6, ev_first);
@@ -120,6 +125,7 @@ if (coop_leader && w_shared && instance_exists(o_player) && ghost_room >= 0 && g
     {
         buffer_delete(mir_buf);
         mir_buf = -1;
+        mir_tick = max(4, ceil(mir_size / 300));
     }
     mir_tick -= 1;
     if (mir_buf < 0 && mir_tick <= 0)
@@ -130,10 +136,10 @@ if (coop_leader && w_shared && instance_exists(o_player) && ghost_room >= 0 && g
     mir_wait -= 1;
     if (mir_buf >= 0 && mir_wait <= 0)
     {
-        mir_wait = 60;
+        mir_wait = 60 + ceil(mir_size / 300);
         buffer_seek(coop_out, 0, 0);
         buffer_write(coop_out, 1, 199);
-        buffer_write(coop_out, 1, 15);
+        buffer_write(coop_out, 1, 17);
         buffer_write(coop_out, 1, 13);
         buffer_write(coop_out, 6, coop_uid);
         buffer_write(coop_out, 6, mir_id);

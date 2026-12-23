@@ -1,5 +1,5 @@
 buffer_seek(coop_in, 0, 0);
-if (buffer_read(coop_in, 1) == 199 && buffer_read(coop_in, 1) == 15)
+if (buffer_read(coop_in, 1) == 199 && buffer_read(coop_in, 1) == 17)
 {
     var _type = buffer_read(coop_in, 1);
     var _uid = buffer_read(coop_in, 6);
@@ -116,6 +116,13 @@ if (buffer_read(coop_in, 1) == 199 && buffer_read(coop_in, 1) == 15)
             event_user(1);
         }
     }
+    if (!_mine && _type == 16 && instance_exists(o_coop_act))
+    {
+        with (o_coop_act)
+        {
+            event_user(6);
+        }
+    }
     if (!_mine && _type == 11)
     {
         event_perform(2, 7);
@@ -149,6 +156,7 @@ if (buffer_read(coop_in, 1) == 199 && buffer_read(coop_in, 1) == 15)
         ghost_down = buffer_read(coop_in, 1);
         ghost_left = buffer_read(coop_in, 1);
         ghost_floor = buffer_read(coop_in, 4);
+        ghost_own = buffer_read(coop_in, 1);
         var _bh = buffer_read(coop_in, 6);
         var _bo = buffer_read(coop_in, 11);
         if (instance_exists(o_coop_box))

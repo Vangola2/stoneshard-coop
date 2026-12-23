@@ -199,7 +199,7 @@ if (b_buf >= 0 && b_wait <= 0)
     var _o = _net.coop_out;
     buffer_seek(_o, 0, 0);
     buffer_write(_o, 1, 199);
-    buffer_write(_o, 1, 15);
+    buffer_write(_o, 1, 17);
     buffer_write(_o, 1, 14);
     buffer_write(_o, 6, _net.coop_uid);
     buffer_write(_o, 6, b_id);

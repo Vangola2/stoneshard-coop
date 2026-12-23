@@ -1,4 +1,16 @@
 var _net = o_coop_net.id;
+if (_net.w_in_have != gp_have)
+{
+    gp_have = _net.w_in_have;
+    gp_t = current_time;
+}
+if (instance_exists(o_mainMenuButton) && !instance_exists(o_player) && _net.coop_state >= 2 && !_net.coop_leader)
+{
+    if (_net.w_ready == 0 && _net.w_old < 0 && _net.w_in_have > 0 && current_time - gp_t < 4000)
+    {
+        mouse_clear(1);
+    }
+}
 if (!instance_exists(o_player) || !instance_exists(o_controller))
 {
     exit;

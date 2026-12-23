@@ -70,6 +70,10 @@ for (var j = ds_list_size(m_ids) - 1; j >= 0; j--)
             ds_list_delete(o_player.enemylist, _at);
         }
     }
+    if (current_time - coop_last_seen > 700)
+    {
+        ds_map_set(m_seen, _u, current_time);
+    }
     if (current_time - ds_map_find_value(m_seen, _u) > 4000)
     {
         if (_here && !ds_map_exists(m_killed, _u))
@@ -148,7 +152,7 @@ if (m_tick <= 0)
     var _count = 0;
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 15);
+    buffer_write(coop_out, 1, 17);
     buffer_write(coop_out, 1, 3);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 6, room);

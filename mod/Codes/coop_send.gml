@@ -17,23 +17,12 @@ if (coop_state == 2)
     if (_len > 900)
     {
         var _tag = string_copy(buffer_md5(coop_out, 0, _len), 1, 10);
-        var _cnt = ceil(_len / 800);
-        steam_net_packet_set_type(0);
-        for (var _p = 0; _p < _cnt; _p++)
+        if (ds_list_find_index(fq_tag, _tag) < 0 && ds_list_size(fq_tag) < 24)
         {
-            var _n = min(800, _len - _p * 800);
-            buffer_seek(fr_out, 0, 0);
-            buffer_write(fr_out, 1, 199);
-            buffer_write(fr_out, 1, 15);
-            buffer_write(fr_out, 1, 15);
-            buffer_write(fr_out, 6, coop_uid);
-            buffer_write(fr_out, 11, _tag);
-            buffer_write(fr_out, 3, _len);
-            buffer_write(fr_out, 3, _p);
-            buffer_write(fr_out, 3, _n);
-            var _pos = buffer_tell(fr_out);
-            buffer_copy(coop_out, _p * 800, _n, fr_out, _pos);
-            steam_net_packet_send(coop_peer, fr_out, _pos + _n);
+            var _copy = buffer_create(_len, 0, 1);
+            buffer_copy(coop_out, 0, _len, _copy, 0);
+            ds_list_add(fq_buf, _copy);
+            ds_list_add(fq_tag, _tag);
         }
         st_big += 1;
     }

@@ -20,7 +20,7 @@ if (f_stats <= 0 && coop_same && instance_exists(o_player))
     }
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 15);
+    buffer_write(coop_out, 1, 17);
     buffer_write(coop_out, 1, 8);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 11, json_encode(_map));
@@ -71,6 +71,14 @@ if (instance_exists(o_mainMenuButton) && !instance_exists(o_player))
             w_in_key = _live;
         }
     }
+}
+var _seek = (instance_exists(o_mainMenuButton) && !instance_exists(o_player));
+if (instance_exists(o_player) && !w_joined && coop_state >= 2)
+{
+    _seek = 1;
+}
+if (_seek)
+{
     if (!coop_leader && w_ready == 0 && ghost_room >= 0)
     {
         if (w_in_have >= w_req_have + 19200 || current_time - w_req_t > 700)
@@ -79,7 +87,7 @@ if (instance_exists(o_mainMenuButton) && !instance_exists(o_player))
             w_req_t = current_time;
             buffer_seek(coop_out, 0, 0);
             buffer_write(coop_out, 1, 199);
-            buffer_write(coop_out, 1, 15);
+            buffer_write(coop_out, 1, 17);
             buffer_write(coop_out, 1, 10);
             buffer_write(coop_out, 6, coop_uid);
             buffer_write(coop_out, 6, w_in_id);
