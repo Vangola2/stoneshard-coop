@@ -11,7 +11,7 @@ namespace StoneshardCoop
 {
     public class Engine
     {
-        public const string LauncherVersion = "1.0.1";
+        public const string LauncherVersion = "1.0.2";
         public const string AppId = "625960";
         
         public const string ModFile = "stoneshard_coop.win";

@@ -8,8 +8,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Stoneshard Co-op Launcher")]
 [assembly: AssemblyProduct("Stoneshard Co-op Launcher (unofficial fan mod)")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
 
 namespace StoneshardCoop
 {
@@ -205,20 +205,63 @@ namespace StoneshardCoop
             catch (Exception e) { MessageBox.Show(this, T.S("Закрой игру и попробуй ещё раз.\r\n", "Close the game and try again.\r\n") + e.Message, "Stoneshard Co-op"); }
         }
 
-        [STAThread]
-        static void Main(string[] args)
+        // Asks a launcher that is already open to close, so that this one can start.
+        static void CloseOthers()
         {
-            bool first;
-            using (Mutex one = new Mutex(true, "StoneshardCoopLauncher", out first))
+            int me = Process.GetCurrentProcess().Id;
+            foreach (Process p in Process.GetProcesses())
             {
-                if (!first) return;
-                Application.EnableVisualStyles();
-                Application.SetCompatibleTextRenderingDefault(false);
+                try
+                {
+                    if (p.Id == me || !p.ProcessName.StartsWith("StoneshardCoopLauncher", StringComparison.OrdinalIgnoreCase)) continue;
+                    p.CloseMainWindow();
+                    if (!p.WaitForExit(3000)) { p.Kill(); p.WaitForExit(3000); }
+                }
+                catch { }
+            }
+        }
+
+        static void Start(string[] args)
+        {
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += delegate (object o, ThreadExceptionEventArgs a) { Fail(a.Exception); };
+            using (Mutex one = new Mutex(false, "StoneshardCoopLauncher"))
+            {
+                if (!Take(one, 0))
+                {
+                    DialogResult r = MessageBox.Show(T.S("Лаунчер уже открыт, возможно, это старая версия. Закрыть его и открыть этот?", "The launcher is already open, maybe an older version. Close it and open this one?"), "Stoneshard Co-op", MessageBoxButtons.YesNo);
+                    if (r != DialogResult.Yes) return;
+                    CloseOthers();
+                    if (!Take(one, 5000)) throw new UserError(T.S("Не вышло закрыть старый лаунчер. Закрой его через диспетчер задач и попробуй снова.", "The old launcher did not close. End it in Task Manager and try again."));
+                }
                 string home = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "StoneshardCoopLauncher");
                 Engine e = new Engine(home);
                 if (args.Length == 2 && args[0] == "--url") e.BaseUrl = args[1];
                 Application.Run(new Window(e));
+                one.ReleaseMutex();
             }
+        }
+
+        static bool Take(Mutex m, int wait)
+        {
+            try { return m.WaitOne(wait); }
+            catch (AbandonedMutexException) { return true; }
+        }
+
+        static void Fail(Exception e)
+        {
+            string text = e is UserError ? e.Message : e.ToString();
+            try { File.WriteAllText(Path.Combine(Path.GetTempPath(), "StoneshardCoopLauncher_error.txt"), text); } catch { }
+            MessageBox.Show(T.S("Лаунчер не смог запуститься:", "The launcher could not start:") + "\r\n\r\n" + text, "Stoneshard Co-op");
+        }
+
+        [STAThread]
+        static void Main(string[] args)
+        {
+            try { Start(args); }
+            catch (Exception e) { Fail(e); }
         }
     }
 }
