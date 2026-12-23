@@ -214,3 +214,6 @@ fq_tag = ds_list_create();
 fq_pos = 0;
 st_fix = 0;
 st_lim = 5000;
+fx_turn = -1;
+ft_name = ds_list_create();
+ft_time = ds_list_create();

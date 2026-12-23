@@ -142,7 +142,10 @@ for (var _bi = ds_list_size(_f.buffs) - 1; _bi >= 0; _bi--)
             {
                 ds_list_add(ev_q, "1|" + _bn + "|" + string(_bf.duration) + "|" + string(_bf.stage) + "|" + _by + "|0|");
                 coop_dbg = "friend got " + _bn;
+                ds_list_add(ft_name, scr_actionsLogGetName(_bf));
+                ds_list_add(ft_time, current_time);
             }
+            _bf.actionsLogDrop = 0;
             if (_bn == "o_db_stasis")
             {
                 _bf.save_counter = 0;

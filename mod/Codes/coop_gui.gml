@@ -7,7 +7,7 @@ draw_set_font(f_consolas);
 draw_set_halign(0);
 draw_set_valign(0);
 draw_set_alpha(1);
-var _t = "CO-OP 0.26: " + coop_msg;
+var _t = "CO-OP 0.26.2: " + coop_msg;
 if (instance_exists(o_player))
 {
     _t += "  PageDown - hide, Enter - chat";

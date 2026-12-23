@@ -51,6 +51,23 @@ for (var _i = 0; _i < _n; _i++)
             {
                 fx_ask = _f.object_index;
                 event_user(7);
+                if (fx_yes && !object_is_ancestor(fx_ask, o_debuff))
+                {
+                    if (instance_exists(_f.owner))
+                    {
+                        if (is_player(_f.owner))
+                        {
+                            fx_yes = 0;
+                            for (var _w = 0; _w < _bn; _w++)
+                            {
+                                if (_bo[_w] == fx_ask)
+                                {
+                                    _bo[_w] = -1;
+                                }
+                            }
+                        }
+                    }
+                }
                 if (fx_yes)
                 {
                     var _at = -1;

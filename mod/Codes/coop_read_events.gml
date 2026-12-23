@@ -109,11 +109,37 @@ for (var _i = 0; _i < _num; _i++)
                 }
                 _show = "~lg~" + _from + ":~/~ ~w~" + _show + "~/~";
             }
-            with (o_coop_hud)
+            var _twice = 0;
+            for (var _tw = ds_list_size(ft_name) - 1; _tw >= 0; _tw--)
             {
-                lg_busy = 1;
-                scr_actionsLogUpdate(_show);
-                lg_busy = 0;
+                var _old = (current_time - ds_list_find_value(ft_time, _tw) > 4000);
+                var _tn = ds_list_find_value(ft_name, _tw);
+                var _same = 0;
+                if (!_old && !_twice && _code == "11" && is_string(_tn))
+                {
+                    if (string_length(_tn) > 2)
+                    {
+                        _same = (string_pos(_tn, _show) > 0);
+                    }
+                }
+                if (_same)
+                {
+                    _twice = 1;
+                }
+                if (_old || _same)
+                {
+                    ds_list_delete(ft_name, _tw);
+                    ds_list_delete(ft_time, _tw);
+                }
+            }
+            if (!_twice)
+            {
+                with (o_coop_hud)
+                {
+                    lg_busy = 1;
+                    scr_actionsLogUpdate(_show);
+                    lg_busy = 0;
+                }
             }
         }
         if (_code == "10" && coop_same && coop_leader && instance_exists(o_player))

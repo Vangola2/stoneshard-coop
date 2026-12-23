@@ -9,7 +9,7 @@ namespace StoneshardCoop
         public override string Author => "Bohdan";
         public override string Name => "StoneshardCoop";
         public override string Description => "Co-op test, stage 4: shared world, enemies fight both players.";
-        public override string Version => "0.26.0.0";
+        public override string Version => "0.26.2.0";
         public override string TargetVersion => "0.9.4.25";
 
         public override void PatchMod()

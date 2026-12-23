@@ -1,11 +1,44 @@
 if (coop_same && !coop_leader && m_ready && m_room == room && instance_exists(o_player))
 {
+    var _tick = 0;
+    if (instance_exists(o_controller))
+    {
+        if (fx_turn >= 0 && o_controller.turns > fx_turn)
+        {
+            _tick = min(5, o_controller.turns - fx_turn);
+        }
+        fx_turn = o_controller.turns;
+    }
     for (var _i = 0; _i < ds_list_size(m_ids); _i++)
     {
         var _u = ds_list_find_value(m_ids, _i);
         var _p = ds_map_find_value(m_inst, _u);
         if (instance_exists(_p) && !ds_map_exists(m_killed, _u))
         {
+            if (_tick > 0)
+            {
+                for (var _lb = ds_list_size(_p.buffs) - 1; _lb >= 0; _lb--)
+                {
+                    var _lf = ds_list_find_value(_p.buffs, _lb);
+                    if (!is_undefined(_lf) && instance_exists(_lf))
+                    {
+                        if (object_is_ancestor(_lf.object_index, o_buff) && _lf.object_index != o_db_wormhole && _lf.have_duration && instance_exists(_lf.owner))
+                        {
+                            if (is_player(_lf.owner))
+                            {
+                                with (_lf)
+                                {
+                                    duration -= _tick;
+                                    if (duration < 1)
+                                    {
+                                        instance_destroy();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
             for (var _bi = 0; _bi < ds_list_size(_p.buffs); _bi++)
             {
                 var _b = ds_list_find_value(_p.buffs, _bi);
@@ -36,6 +69,11 @@ if (coop_same && !coop_leader && m_ready && m_room == room && instance_exists(o_
                             if (instance_exists(_own))
                             {
                                 _my = is_player(_own);
+                                if (!_my && _own == _p.id && !_p.is_o_NPC_ancestor)
+                                {
+                                    var _oi = _b.object_index;
+                                    _my = !(object_is_ancestor(_oi, o_condition_debuff) || object_is_ancestor(_oi, o_condition_debuff_permanent) || object_is_ancestor(_oi, o_wound_debuff));
+                                }
                                 if (!_my && variable_instance_exists(_own, "owner"))
                                 {
                                     if (instance_exists(_own.owner))
