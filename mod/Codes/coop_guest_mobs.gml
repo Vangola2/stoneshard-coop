@@ -83,6 +83,10 @@ for (var j = ds_list_size(m_ids) - 1; j >= 0; j--)
                 with (_p)
                 {
                     can_drop_loot = 1;
+                    if (object_is_ancestor(object_index, o_brewery_npc))
+                    {
+                        can_talk = 1;
+                    }
                     is_neutral = 1;
                     is_player_enemy = 0;
                     previous_target = -4;
@@ -152,7 +156,7 @@ if (m_tick <= 0)
     var _count = 0;
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 17);
+    buffer_write(coop_out, 1, 18);
     buffer_write(coop_out, 1, 3);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 6, room);

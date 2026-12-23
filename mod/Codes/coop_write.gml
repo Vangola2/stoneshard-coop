@@ -70,7 +70,7 @@ if (instance_exists(o_coop_hud))
 }
 buffer_seek(coop_out, 0, 0);
 buffer_write(coop_out, 1, 199);
-buffer_write(coop_out, 1, 17);
+buffer_write(coop_out, 1, 18);
 buffer_write(coop_out, 1, 1);
 buffer_write(coop_out, 6, coop_uid);
 buffer_write(coop_out, 6, _r);

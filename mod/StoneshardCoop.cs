@@ -9,7 +9,7 @@ namespace StoneshardCoop
         public override string Author => "Bohdan";
         public override string Name => "StoneshardCoop";
         public override string Description => "Co-op test, stage 4: shared world, enemies fight both players.";
-        public override string Version => "0.26.2.0";
+        public override string Version => "0.27.1.0";
         public override string TargetVersion => "0.9.4.25";
 
         public override void PatchMod()
@@ -50,6 +50,8 @@ namespace StoneshardCoop
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_fxask.gml"), EventType.Other, 17);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_log.gml"), EventType.Other, 18);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_doors.gml"), EventType.Other, 19);
+            Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_wild.gml"), EventType.Other, 20);
+            Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_books.gml"), EventType.Other, 21);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_draw.gml"), EventType.Draw, 0);
             Msl.AddNewEvent(net, ModFiles.GetCode("coop_create.gml"), EventType.Create, 0);
             Msl.AddNewEvent(net, ModFiles.GetCode("coop_step.gml"), EventType.Step, 0);
@@ -106,6 +108,14 @@ namespace StoneshardCoop
             Msl.LoadGML("gml_GlobalScript_instance_destroy_enemy_not_execute")
                 .MatchFrom("function instance_destroy_enemy_not_execute(\n{")
                 .InsertBelow("    if (variable_global_exists(\"coop_guest\"))\n    {\n        with (o_coop_net)\n        {\n            if (coop_leader && coop_state >= 2)\n                ds_map_set(h_left, string(real(other.id)), 1);\n        }\n    }")
+                .Save();
+            Msl.LoadGML("gml_GlobalScript_scr_npc_transition_to_enemy")
+                .MatchFrom("function scr_npc_transition_to_enemy(\n{")
+                .InsertBelow("    if (variable_global_exists(\"coop_guest\"))\n    {\n        if (global.coop_guest && instance_exists(o_coop_net))\n        {\n            if (o_coop_net.coop_same && !o_coop_net.coop_leader)\n            {\n                var _cwide = 1;\n                if (!is_undefined(argument0))\n                    _cwide = real(argument0);\n                if (instance_exists(o_dialogue))\n                    ds_list_add(o_coop_net.ev_q, \"20|\" + object_get_name(object_index) + \"|\" + string(xx) + \"|\" + string(yy) + \"|\" + string(_cwide) + \"|0|\");\n                return 0;\n            }\n        }\n    }")
+                .Save();
+            Msl.LoadGML("gml_Object_o_dialogue_start_trigger_Step_0")
+                .MatchFrom("if (instance_exists(o_dialogue)")
+                .InsertAbove("if (variable_global_exists(\"coop_guest\"))\n{\n    if (global.coop_guest)\n        exit;\n}")
                 .Save();
             Msl.LoadGML("gml_GlobalScript_scr_states_duration_dec")
                 .MatchFrom("function scr_states_duration_dec(\n{")

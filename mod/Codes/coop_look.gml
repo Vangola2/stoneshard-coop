@@ -57,7 +57,7 @@ if (look_id != 0 && look_acked != look_id && look_wait <= 0)
     look_wait = 60;
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 17);
+    buffer_write(coop_out, 1, 18);
     buffer_write(coop_out, 1, 11);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 6, look_id);

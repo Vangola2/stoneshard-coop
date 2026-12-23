@@ -388,11 +388,11 @@ with (o_enemy)
                 }
             }
         }
-        if (target == _f)
+        if (target == _f && !scr_is_prey_animal())
         {
             _n += 1;
         }
-        if (_pick && !is_neutral && !is_o_NPC_ancestor)
+        if (_pick && !is_neutral && !is_o_NPC_ancestor && !scr_is_prey_animal())
         {
             if (state == "attack" || state == "npc combat" || state == "alarm" || state == "search")
             {

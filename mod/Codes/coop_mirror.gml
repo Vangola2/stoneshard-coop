@@ -14,7 +14,7 @@ if (_today != mir_day)
     }
     mir_day = _today;
 }
-var _total = 5 + ds_map_size(global.globalmapLocationsDataMap);
+var _total = 6 + ds_map_size(global.globalmapLocationsDataMap);
 if (mir_scan >= _total)
 {
     mir_scan = 0;
@@ -36,10 +36,14 @@ if (mir_scan == 4)
 {
     _key = "#V";
 }
-if (mir_scan > 4)
+if (mir_scan == 5)
+{
+    _key = "#D";
+}
+if (mir_scan > 5)
 {
     var _names = ds_map_keys_to_array(global.globalmapLocationsDataMap);
-    _key = _names[mir_scan - 5];
+    _key = _names[mir_scan - 6];
 }
 mir_scan += 1;
 var _js = "";
@@ -71,6 +75,14 @@ if (string_char_at(_key, 1) != "#")
     if (is_real(_tm) && ds_map_is_map(global.globalmapLocationsDataMap, _key))
     {
         _js = json_encode(_tm);
+    }
+}
+if (_key == "#D")
+{
+    var _dc = ds_map_find_value(global.characterDataMap, "Dialogue_Complete");
+    if (is_real(_dc))
+    {
+        _js = json_encode(_dc);
     }
 }
 if (_key == "#V")

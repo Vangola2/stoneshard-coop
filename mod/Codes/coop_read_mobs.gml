@@ -37,6 +37,17 @@ for (var i = 0; i < _n; i++)
     var _dir = buffer_read(coop_in, 2);
     var _ap = buffer_read(coop_in, 8);
     var _st = buffer_read(coop_in, 11);
+    var _calm = 0;
+    if (string_char_at(_st, 1) == "~")
+    {
+        _calm = 1;
+        _st = string_delete(_st, 1, 1);
+    }
+    var _story = 0;
+    if (object_exists(_obj))
+    {
+        _story = object_is_ancestor(_obj, o_brewery_npc);
+    }
 
     var _folk = 0;
     if (object_exists(_obj))
@@ -51,6 +62,10 @@ for (var i = 0; i < _n; i++)
         if (_hp <= 0)
         {
             _best = 120;
+            if (_hp < -0.5)
+            {
+                _best = 0;
+            }
         }
         with (o_NPC)
         {
@@ -71,9 +86,13 @@ for (var i = 0; i < _n; i++)
                 can_drop_loot = 0;
                 state = "idle";
                 scr_update_FSM_NPC();
-                is_neutral = 0;
-                is_player_enemy = 1;
-                if (fight_sprite != -4)
+                is_neutral = _calm;
+                is_player_enemy = !_calm;
+                if (_story)
+                {
+                    can_talk = 0;
+                }
+                if (fight_sprite != -4 && !_calm)
                 {
                     scr_npc_change_sprite_idle(fight_sprite);
                 }
@@ -201,7 +220,38 @@ for (var i = 0; i < _n; i++)
                     _p.max_hp = _mhp;
                     _p.HP = _set;
                     ds_map_set(m_hp, _u, _set);
+                    if (_p.is_o_NPC_ancestor)
+                    {
+                        if (_calm != _p.is_neutral && _story)
+                        {
+                            _p.is_neutral = _calm;
+                            _p.is_player_enemy = !_calm;
+                            with (_p)
+                            {
+                                if (!_calm && fight_sprite != -4)
+                                {
+                                    scr_npc_change_sprite_idle(fight_sprite);
+                                }
+                                if (_calm && default_sprite != -4)
+                                {
+                                    scr_npc_change_sprite_idle(default_sprite);
+                                }
+                            }
+                            if (!_calm)
+                            {
+                                coop_dbg = "quest character became hostile";
+                            }
+                        }
+                        if (_story)
+                        {
+                            _p.can_talk = 0;
+                        }
+                    }
                     _p.state = _st;
+                    if (_p.xx == _x && _p.yy == _y)
+                    {
+                        _p.coop_hold = 0;
+                    }
                     if ((_p.xx != _x || _p.yy != _y) && current_time >= _p.coop_hold && _p.xx == _p.coop_x && _p.yy == _p.coop_y)
                     {
                         var _far = (point_distance(_p.xx, _p.yy, _x, _y) > 80);

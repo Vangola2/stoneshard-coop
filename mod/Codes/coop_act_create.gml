@@ -52,3 +52,6 @@ lg_state = "";
 lg_time = current_time;
 lg_seen = 0;
 lg_gap = 0;
+wl_x = -1;
+wl_y = -1;
+wl_turn = 0;

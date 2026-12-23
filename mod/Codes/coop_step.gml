@@ -225,7 +225,7 @@ if (coop_state == 2)
             var _fn = min(800, _fl - fq_pos * 800);
             buffer_seek(fr_out, 0, 0);
             buffer_write(fr_out, 1, 199);
-            buffer_write(fr_out, 1, 17);
+            buffer_write(fr_out, 1, 18);
             buffer_write(fr_out, 1, 15);
             buffer_write(fr_out, 6, coop_uid);
             buffer_write(fr_out, 11, ds_list_find_value(fq_tag, 0));
@@ -322,9 +322,9 @@ if (current_time - coop_last_seen > 5000)
     else
     {
         coop_msg = "Friend is in the lobby, connecting " + string(floor((current_time - st_since) / 1000)) + " s (packets " + string(st_raw) + "). End - leave";
-        if (st_ver != 0 && st_ver != 17)
+        if (st_ver != 0 && st_ver != 18)
         {
-            coop_msg = "DIFFERENT MOD VERSIONS (friend " + string(st_ver) + ", you 17). Install the same coop.win";
+            coop_msg = "DIFFERENT MOD VERSIONS (friend " + string(st_ver) + ", you 18). Install the same coop.win";
         }
     }
 }

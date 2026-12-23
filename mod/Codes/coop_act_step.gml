@@ -12,7 +12,7 @@ if (lg_time == 0 || lg_state == "")
             file_delete("coop_log.txt");
         }
     }
-    lg_text = "===== game started, mod 0.26.2";
+    lg_text = "===== game started, mod 0.27.1";
     event_user(8);
 }
 if (_now - lg_time > 1500)
@@ -440,6 +440,11 @@ else
 if (f_age > 60 && (f_age mod 6) == 0)
 {
     event_user(9);
+}
+event_user(10);
+if (_net.coop_state >= 2 && (f_age mod 15) == 0)
+{
+    event_user(11);
 }
 todo_tick -= 1;
 if (todo_tick <= 0 && f_age > 70 && ds_list_size(todo) > 0)

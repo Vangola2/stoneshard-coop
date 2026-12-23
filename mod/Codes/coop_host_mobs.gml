@@ -19,13 +19,14 @@ if (coop_same && coop_leader)
         ds_map_clear(h_npo);
         ds_map_clear(h_npx);
         ds_map_clear(h_npy);
+        ds_map_clear(h_story);
     }
     for (var _m = 0; _m < ds_list_size(mv_id); _m++)
     {
         var _a = ds_list_find_value(mv_id, _m);
         var _ax = ds_list_find_value(mv_x, _m);
         var _ay = ds_list_find_value(mv_y, _m);
-        var _fin = (current_time - ds_list_find_value(mv_t, _m) > 2500);
+        var _fin = (current_time - ds_list_find_value(mv_t, _m) > 3500);
         if (!instance_exists(_a))
         {
             _fin = 1;
@@ -55,7 +56,15 @@ if (coop_same && coop_leader)
                 var _b = ds_grid_get(o_controller.posgrid, _cx, _cy);
                 if (!is_undefined(_b) && instance_exists(_b))
                 {
-                    if (_b != _a.id && object_is_ancestor(_b.object_index, o_enemy) && !_b.is_o_NPC_ancestor && !_a.is_o_NPC_ancestor && _b.HP > 0)
+                    var _pair = 0;
+                    for (var _v = 0; _v < ds_list_size(mv_id); _v++)
+                    {
+                        if (ds_list_find_value(mv_id, _v) == _b)
+                        {
+                            _pair = (floor(ds_list_find_value(mv_x, _v) / 26) == floor(_a.xx / 26) && floor(ds_list_find_value(mv_y, _v) / 26) == floor(_a.yy / 26));
+                        }
+                    }
+                    if (_pair && _b != _a.id && object_is_ancestor(_b.object_index, o_enemy) && !_b.is_o_NPC_ancestor && !_a.is_o_NPC_ancestor && _b.HP > 0)
                     {
                         var _ox = _a.xx;
                         var _oy = _a.yy;
@@ -67,6 +76,41 @@ if (coop_same && coop_leader)
                         scr_collision_add_enemy(o_controller.newgrid, floor(_b.xx / 26), floor(_b.yy / 26));
                         coop_dbg = "friend swapped two enemies";
                         _fin = 1;
+                    }
+                }
+                if (!_fin && current_time - ds_list_find_value(mv_t, _m) > 1800)
+                {
+                    _fin = 1;
+                    var _nb = 100000;
+                    var _nx = -1;
+                    var _ny = -1;
+                    for (var _ox = -1; _ox <= 1; _ox++)
+                    {
+                        for (var _oy = -1; _oy <= 1; _oy++)
+                        {
+                            var _gx = _cx + _ox;
+                            var _gy = _cy + _oy;
+                            if (_gx > 0 && _gy > 0 && _gx < ds_grid_width(o_controller.posgrid) && _gy < ds_grid_height(o_controller.posgrid))
+                            {
+                                if (astar_get_cell(o_controller.newgrid, _gx, _gy) >= 0)
+                                {
+                                    var _gd = point_distance(_gx * 26 + 13, _gy * 26 + 13, _a.xx, _a.yy);
+                                    if (_gd < _nb)
+                                    {
+                                        _nb = _gd;
+                                        _nx = _gx * 26 + 13;
+                                        _ny = _gy * 26 + 13;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    if (_nx > 0 && point_distance(_ax, _ay, _a.xx, _a.yy) > 40)
+                    {
+                        with (_a)
+                        {
+                            scr_change_coordinat(_nx, _ny);
+                        }
                     }
                 }
             }
@@ -88,6 +132,7 @@ if (coop_same && coop_leader)
         var _npo = h_npo;
         var _npx = h_npx;
         var _npy = h_npy;
+        var _tale = h_story;
         with (o_NPC)
         {
             if (!variable_instance_exists(id, "coop_nh"))
@@ -110,6 +155,15 @@ if (coop_same && coop_leader)
                 if (!is_neutral && (state == "attack" || state == "flee" || state == "npc combat" || state == "search" || state == "alarm"))
                 {
                     _hot = 1;
+                }
+                if (!is_neutral && is_player_enemy)
+                {
+                    _hot = 1;
+                }
+                if (object_is_ancestor(object_index, o_brewery_npc))
+                {
+                    _hot = 1;
+                    ds_map_set(_tale, _nk, 1);
                 }
                 var _where = ds_list_find_index(_ids, id);
                 if (_hot && _where < 0)
@@ -155,6 +209,17 @@ if (coop_same && coop_leader)
                             ds_list_add(h_ids, _gone);
                         }
                         ds_map_add(h_dead, _keys[_q], current_time);
+                    }
+                    else if (ds_map_exists(h_story, _keys[_q]))
+                    {
+                        if (_spot < 0)
+                        {
+                            ds_list_add(h_ids, _gone);
+                        }
+                        ds_map_add(h_dead, _keys[_q], current_time);
+                        ds_map_set(h_left, _keys[_q], 1);
+                        ds_map_delete(h_story, _keys[_q]);
+                        ds_map_delete(h_npo, _keys[_q]);
                     }
                     else
                     {
@@ -241,7 +306,7 @@ if (coop_same && coop_leader)
             var _n = min(28, _total - _pos);
             buffer_seek(coop_out, 0, 0);
             buffer_write(coop_out, 1, 199);
-            buffer_write(coop_out, 1, 17);
+            buffer_write(coop_out, 1, 18);
             buffer_write(coop_out, 1, 2);
             buffer_write(coop_out, 6, coop_uid);
             buffer_write(coop_out, 6, room);
@@ -280,6 +345,13 @@ if (coop_same && coop_leader)
                             {
                                 _st = "attack";
                             }
+                        }
+                    }
+                    if (_e.is_o_NPC_ancestor)
+                    {
+                        if (_e.is_neutral && object_is_ancestor(_obj, o_brewery_npc))
+                        {
+                            _st = "~" + _st;
                         }
                     }
                 }

@@ -40,7 +40,7 @@ for (var _i = 0; _i <= ds_list_size(_ids); _i++)
                 _cnt = 0;
                 buffer_seek(_out, 0, 0);
                 buffer_write(_out, 1, 199);
-                buffer_write(_out, 1, 17);
+                buffer_write(_out, 1, 18);
                 buffer_write(_out, 1, 16);
                 buffer_write(_out, 6, _net.coop_uid);
                 buffer_write(_out, 6, room);

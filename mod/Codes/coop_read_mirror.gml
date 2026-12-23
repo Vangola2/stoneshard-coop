@@ -104,6 +104,42 @@ if (_key == "#J")
     ds_map_set(global.journalDataMap, "diaryTask", ds_map_find_value(_map, "diaryTask"));
     ds_map_set(global.journalDataMap, "diaryQuest", ds_map_find_value(_map, "diaryQuest"));
 }
+if (_key == "#D")
+{
+    var _dm = ds_map_find_value(global.characterDataMap, "Dialogue_Complete");
+    if (is_real(_dm))
+    {
+        if (mir_dfirst)
+        {
+            mir_dfirst = 0;
+            var _dk = ds_map_keys_to_array(_dm);
+            for (var _dq = 0; _dq < array_length(_dk); _dq++)
+            {
+                if (string_pos("quest", _dk[_dq]) == 1 || string_pos("__", _dk[_dq]) == 1)
+                {
+                    if (!ds_map_exists(_map, _dk[_dq]))
+                    {
+                        ds_map_set(_dm, _dk[_dq], 0);
+                    }
+                }
+            }
+        }
+        var _dn = ds_map_keys_to_array(_map);
+        for (var _dw = 0; _dw < array_length(_dn); _dw++)
+        {
+            var _dv = ds_map_find_value(_map, _dn[_dw]);
+            var _dh = (string_pos("quest", _dn[_dw]) == 1 || string_pos("__", _dn[_dw]) == 1);
+            if (is_real(_dv) || is_bool(_dv))
+            {
+                if (_dv || _dh)
+                {
+                    ds_map_set(_dm, _dn[_dw], _dv);
+                }
+            }
+        }
+    }
+    ds_map_destroy(_map);
+}
 if (_key == "#Q" || _key == "#J")
 {
     var _task = ds_map_find_value(global.journalDataMap, "diaryTask");

@@ -41,6 +41,40 @@ if (!_net.coop_same)
 {
     exit;
 }
+if (_code == "20")
+{
+    if (_net.coop_leader)
+    {
+        var _kind = asset_get_index(ev_p[1]);
+        var _kx = real(ev_p[2]);
+        var _ky = real(ev_p[3]);
+        var _all = real(ev_p[4]);
+        var _npc = -4;
+        var _far = 400;
+        with (o_NPC)
+        {
+            if (object_index == _kind && HP > 0 && state != "KO" && state != "transition")
+            {
+                var _nd = point_distance(xx, yy, _kx, _ky);
+                if (_nd < _far)
+                {
+                    _far = _nd;
+                    _npc = id;
+                }
+            }
+        }
+        if (instance_exists(_npc))
+        {
+            with (_npc)
+            {
+                scr_npc_transition_to_enemy(_all);
+                scr_stateAttackAbs(1);
+            }
+            _net.coop_dbg = "friend's talk angered " + ev_p[1];
+        }
+    }
+    exit;
+}
 if (_code == "14")
 {
     var _spr = asset_get_index(ev_p[1]);

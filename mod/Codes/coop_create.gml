@@ -217,3 +217,5 @@ st_lim = 5000;
 fx_turn = -1;
 ft_name = ds_list_create();
 ft_time = ds_list_create();
+h_story = ds_map_create();
+mir_dfirst = 1;

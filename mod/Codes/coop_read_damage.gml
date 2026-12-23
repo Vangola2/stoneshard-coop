@@ -31,6 +31,21 @@ for (var i = 0; i < _n; i++)
                         {
                             scr_simple_damage(_e, min(_before, _t - _old));
                         }
+                        if (instance_exists(_e))
+                        {
+                            if (object_is_ancestor(_e.object_index, o_brewery_npc) && _e.is_neutral)
+                            {
+                                scr_dialogue_complete("__brewery_route_ruined", 1);
+                                with (o_brewery_npc)
+                                {
+                                    if (is_neutral)
+                                    {
+                                        scr_npc_transition_to_enemy(0);
+                                        scr_stateAttackAbs(1);
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 else if (_before > 0)
@@ -49,6 +64,11 @@ for (var i = 0; i < _n; i++)
                             _e.last_attacker = o_coop_friend.id;
                             with (_e)
                             {
+                                if (scr_is_prey_animal())
+                                {
+                                    coop_run = 1;
+                                    coop_hurt = 1;
+                                }
                                 if (!scr_is_prey_animal() && ai_is_on)
                                 {
                                     is_neutral = 0;
