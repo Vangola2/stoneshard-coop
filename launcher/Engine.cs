@@ -13,12 +13,12 @@ namespace StoneshardCoop
     {
         public const string LauncherVersion = "1.0";
         public const string AppId = "625960";
-        public const string Repo = "https://github.com/Vangola2/stoneshard-coop";
+        
         public const string ModFile = "stoneshard_coop.win";
 
         public string Home;
         public KeyFile Set;
-        public string BaseUrl = Repo + "/releases/";
+        public string BaseUrl = "https://raw.githubusercontent.com/Vangola2/stoneshard-coop/updates/";
         public Action<string, int> Report = delegate { };
 
         string SetPath { get { return Path.Combine(Home, "settings.ini"); } }
@@ -109,7 +109,7 @@ namespace StoneshardCoop
             catch { return null; }
         }
 
-        string ChannelUrl { get { return BaseUrl + (TestChannel ? "download/test/" : "latest/download/"); } }
+        string ChannelUrl { get { return BaseUrl + (TestChannel ? "test/" : "stable/"); } }
 
         string FindBase(string sha)
         {

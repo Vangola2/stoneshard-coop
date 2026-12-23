@@ -9,7 +9,7 @@ using System.Windows.Forms;
 
 namespace StoneshardCoop
 {
-    // The author's tool: original data.win + the build from ModShardLauncher -> files for a GitHub release.
+    // The author's tool: original data.win + the build from ModShardLauncher -> files for the "updates" branch.
     public static class Release
     {
         public static string FindVersion(byte[] data)
@@ -87,7 +87,7 @@ namespace StoneshardCoop
                     BeginInvoke((MethodInvoker)delegate
                     {
                         go.Enabled = true;
-                        status.Text = err == null ? "Готово. Перетащи оба файла из папки в релиз на GitHub." : "Не вышло.";
+                        status.Text = err == null ? "Готово. Файлы для ветки updates лежат в папке." : "Не вышло.";
                         if (err != null) MessageBox.Show(this, err); else Process.Start("explorer.exe", "\"" + dir + "\"");
                     });
                 });

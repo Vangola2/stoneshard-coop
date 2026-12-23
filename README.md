@@ -8,8 +8,9 @@ Unofficial fan mod: two-player co-op for Stoneshard over Steam. [English below](
 ## Установка
 
 1. Steam → Stoneshard → Свойства → Бета-версии → выбери `modbranch` и дождись загрузки.
-2. Скачай `StoneshardCoopLauncher.exe` со страницы [Releases](../../releases) и запусти.
-3. Нажми «Играть». Дальше лаунчер обновляет мод сам.
+2. Скачай [StoneshardCoopLauncher.exe](https://github.com/Vangola2/stoneshard-coop/raw/updates/StoneshardCoopLauncher.exe) и запусти.
+3. Поставь галочку «Тестовые версии»: обычной версии пока нет.
+4. Нажми «Играть». Дальше лаунчер обновляет мод сам.
 
 Оригинальные файлы игры не меняются: мод лежит рядом отдельным файлом. Кнопка «Удалить мод» убирает всё.
 
@@ -34,12 +35,13 @@ Unofficial fan mod: two-player co-op for Stoneshard over Steam. [English below](
 - `mod/`: исходники мода для [ModShardLauncher](https://github.com/ModShardTeam/ModShardLauncher).
 - `launcher/`: исходники лаунчера, C# для .NET Framework 4.
 
-В релизах лежит только патч с отличиями, файлов игры в нём нет. Код мода и лаунчера написан с помощью ИИ (Claude).
+Обновления лежат в ветке [updates](../../tree/updates). Там только патчи с отличиями, файлов игры в них нет. Код мода и лаунчера написан с помощью ИИ (Claude).
 
 ## English
 
 1. Steam → Stoneshard → Properties → Betas → choose `modbranch` and wait for the download.
-2. Get `StoneshardCoopLauncher.exe` from [Releases](../../releases) and run it.
-3. Press Play. The launcher keeps the mod up to date.
+2. Get [StoneshardCoopLauncher.exe](https://github.com/Vangola2/stoneshard-coop/raw/updates/StoneshardCoopLauncher.exe) and run it.
+3. Tick "Test versions": there is no regular version yet.
+4. Press Play. The launcher keeps the mod up to date.
 
 The host presses `Home` in the main menu, invites a friend and loads a character. The guest accepts, waits for `HOST WORLD RECEIVED` and loads a character. Both players need their own Steam copy of the game and the same mod version. The original game files are not changed. The code was written with the help of AI (Claude).
