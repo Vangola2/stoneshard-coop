@@ -1,0 +1,7 @@
+version=0.23
+patch=coop-0.23.patch
+patch_size=2858846
+patch_sha256=669ce363c532747344aeefdd48e87b82203a9ffd2eb79cf4335c19c3c96dfd68
+base_sha256=99965ab8e26a07c913be4f7e4fb8d3a8d71c7a89d93d77d07b3a3c2174e19444
+result_sha256=2a39aaa7cf78fec059516de689dd088d678220e8b2b28c7a9ddfda87583eb0aa
+notes=Первая версия для лаунчера.\n\n- Кооператив на двоих через Steam\n- Общие бои по ходам, лут, квесты хоста, караван\n- Упавшего напарника можно поднять, но с травмами\n- Гость появляется рядом с хостом\n\nHome - пригласить друга, Enter - чат, End - выйти
