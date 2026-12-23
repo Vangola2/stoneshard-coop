@@ -8,8 +8,8 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("Stoneshard Co-op Launcher")]
 [assembly: AssemblyProduct("Stoneshard Co-op Launcher (unofficial fan mod)")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 namespace StoneshardCoop
 {
@@ -52,7 +52,7 @@ namespace StoneshardCoop
             title.SetBounds(18, 12, 400, 40);
             Controls.Add(title);
             Label sub = new Label();
-            sub.Text = T.S("Неофициальный фанатский мод", "Unofficial fan mod"); sub.ForeColor = Dim;
+            sub.Text = T.S("Неофициальный фанатский мод, лаунчер ", "Unofficial fan mod, launcher ") + Engine.LauncherVersion; sub.ForeColor = Dim;
             sub.SetBounds(21, 52, 400, 22);
             Controls.Add(sub);
 
