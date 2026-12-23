@@ -1,0 +1,29 @@
+t_js = "";
+t_seen = 0;
+v_map = -1;
+tr_on = 0;
+tr_type = 0;
+tr_hours = 0;
+tr_room = "";
+tr_x = 0;
+tr_y = 0;
+tr_tag = "";
+rl_on = 0;
+no_msg = 0;
+st_wrap = array_create(5);
+st_md = array_create(5);
+for (var _i = 0; _i < 5; _i++)
+{
+    st_wrap[_i] = ds_map_create();
+    st_md[_i] = "";
+}
+st_mark = 0;
+st_tick = 0;
+st_open = 0;
+st_tie = 0;
+bk_ok = 0;
+bk_open = 0;
+bk_sel = 0;
+bk_note = "";
+bk_file = ds_list_create();
+bk_text = ds_list_create();

@@ -1,0 +1,211 @@
+var _room = buffer_read(coop_in, 6);
+var _n = buffer_read(coop_in, 1);
+if (!coop_same || coop_leader || _room != room || !instance_exists(o_player) || !instance_exists(o_controller))
+{
+    exit;
+}
+
+if (!m_ready || m_room != room)
+{
+    ds_list_clear(m_ids);
+    ds_map_clear(m_inst);
+    ds_map_clear(m_rev);
+    ds_map_clear(m_hp);
+    ds_map_clear(m_total);
+    ds_map_clear(m_seen);
+    ds_map_clear(m_killed);
+    ds_map_clear(m_born);
+    m_room = room;
+    m_ready = 1;
+    with (o_enemy)
+    {
+        if (!is_o_NPC_ancestor && HP > 0)
+        {
+            instance_destroy_enemy_not_execute();
+        }
+    }
+}
+
+for (var i = 0; i < _n; i++)
+{
+    var _u = string(real(buffer_read(coop_in, 6)));
+    var _obj = buffer_read(coop_in, 3);
+    var _x = buffer_read(coop_in, 3);
+    var _y = buffer_read(coop_in, 3);
+    var _hp = buffer_read(coop_in, 8);
+    var _mhp = buffer_read(coop_in, 8);
+    var _dir = buffer_read(coop_in, 2);
+    var _ap = buffer_read(coop_in, 8);
+    var _st = buffer_read(coop_in, 11);
+
+    var _folk = 0;
+    if (object_exists(_obj))
+    {
+        _folk = object_is_ancestor(_obj, o_NPC);
+    }
+    if (_folk && !ds_map_exists(m_inst, _u))
+    {
+        var _rev = m_rev;
+        var _near = -4;
+        var _best = 100000;
+        if (_hp <= 0)
+        {
+            _best = 120;
+        }
+        with (o_NPC)
+        {
+            if (object_index == _obj && HP > 0 && state != "transition" && state != "KO" && !ds_map_exists(_rev, string(real(id))))
+            {
+                var _dd = point_distance(xx, yy, _x, _y);
+                if (_dd < _best)
+                {
+                    _best = _dd;
+                    _near = id;
+                }
+            }
+        }
+        if (instance_exists(_near))
+        {
+            with (_near)
+            {
+                can_drop_loot = 0;
+                state = "idle";
+                scr_update_FSM_NPC();
+                is_neutral = 0;
+                is_player_enemy = 1;
+                if (fight_sprite != -4)
+                {
+                    scr_npc_change_sprite_idle(fight_sprite);
+                }
+                max_hp = _mhp;
+                HP = max(1, _hp);
+                if (_hp <= 0)
+                {
+                    max_hp = max(1, max_hp);
+                    last_attacker = -4;
+                    HP = 0;
+                }
+            }
+            _near.coop_x = _near.xx;
+            _near.coop_y = _near.yy;
+            _near.coop_hold = 0;
+            ds_list_add(m_ids, _u);
+            ds_map_add(m_inst, _u, _near);
+            ds_map_add(m_rev, string(real(_near)), _u);
+            ds_map_add(m_hp, _u, _hp);
+            ds_map_add(m_total, _u, _ap);
+            ds_map_add(m_seen, _u, current_time);
+            ds_map_add(m_born, _u, current_time);
+            if (_hp <= 0)
+            {
+                ds_map_add(m_killed, _u, 1);
+            }
+            coop_dbg = "townsman follows the host";
+        }
+    }
+    else if (!ds_map_exists(m_inst, _u))
+    {
+        if (_hp > 0 && object_exists(_obj))
+        {
+            var _new = -4;
+            if (object_is_ancestor(_obj, o_enemy) && !object_is_ancestor(_obj, o_NPC))
+            {
+                _new = scr_enemy_create(_x, _y, _obj, 0, 0);
+            }
+            if (instance_exists(_new))
+            {
+                with (_new)
+                {
+                    roomEntityIsLoaded = 1;
+                    skip_turn = 0;
+                    can_drop_loot = 0;
+                    max_hp = _mhp;
+                    HP = _hp;
+                    scr_enemy_registration();
+                }
+                _new.coop_x = _new.xx;
+                _new.coop_y = _new.yy;
+                _new.coop_hold = 0;
+                ds_list_add(m_ids, _u);
+                ds_map_add(m_inst, _u, _new);
+                ds_map_add(m_rev, string(real(_new)), _u);
+                ds_map_add(m_hp, _u, _hp);
+                ds_map_add(m_total, _u, _ap);
+                ds_map_add(m_seen, _u, current_time);
+                ds_map_add(m_born, _u, current_time);
+            }
+        }
+    }
+    else
+    {
+        ds_map_set(m_seen, _u, current_time);
+        var _p = ds_map_find_value(m_inst, _u);
+        if (!ds_map_exists(m_killed, _u) && instance_exists(_p))
+        {
+            if (_p.HP > 0)
+            {
+                _p.can_drop_loot = 0;
+                if (_hp < -0.5)
+                {
+                    ds_map_add(m_killed, _u, 1);
+                    var _scare = o_player.id;
+                    if (instance_exists(o_coop_friend))
+                    {
+                        if (point_distance(_p.x, _p.y, o_coop_friend.x, o_coop_friend.y) < point_distance(_p.x, _p.y, o_player.x, o_player.y))
+                        {
+                            _scare = o_coop_friend.id;
+                        }
+                    }
+                    with (_p)
+                    {
+                        last_attacker = -4;
+                        if (object_is_ancestor(object_index, o_bird_parent))
+                        {
+                            direction = point_direction(_scare.x, _scare.y, x, y);
+                            event_user(1);
+                        }
+                        else
+                        {
+                            instance_destroy_enemy_not_execute();
+                        }
+                    }
+                }
+                else if (_hp <= 0)
+                {
+                    ds_map_add(m_killed, _u, 1);
+                    if (_mhp > 0.5 && !_p.is_o_NPC_ancestor)
+                    {
+                        _p.last_attacker = o_player.id;
+                    }
+                    else
+                    {
+                        _p.last_attacker = -4;
+                    }
+                    _p.HP = 0;
+                }
+                else
+                {
+                    var _last = ds_map_find_value(m_hp, _u);
+                    if (_p.HP < _last - 0.01 && _p.HP < _p.max_hp - 0.01 && current_time - ds_map_find_value(m_born, _u) > 700)
+                    {
+                        ds_map_set(m_total, _u, ds_map_find_value(m_total, _u) + (_last - _p.HP));
+                        coop_dbg = "I hit #" + _u + ": HP " + string(_last) + " -> " + string(_p.HP) + ", sent total " + string(ds_map_find_value(m_total, _u));
+                    }
+                    var _set = max(1, min(_mhp, _hp - (ds_map_find_value(m_total, _u) - _ap)));
+                    _p.max_hp = _mhp;
+                    _p.HP = _set;
+                    ds_map_set(m_hp, _u, _set);
+                    _p.state = _st;
+                    if ((_p.xx != _x || _p.yy != _y) && current_time >= _p.coop_hold && _p.xx == _p.coop_x && _p.yy == _p.coop_y)
+                    {
+                        var _far = (point_distance(_p.xx, _p.yy, _x, _y) > 80);
+                        scr_change_coordinat(_x, _y, _p, _far, 1, 0, 0);
+                        _p.coop_x = _p.xx;
+                        _p.coop_y = _p.yy;
+                    }
+                    _p.image_xscale = _dir * abs(_p.image_xscale);
+                }
+            }
+        }
+    }
+}

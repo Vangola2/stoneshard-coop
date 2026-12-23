@@ -1,0 +1,347 @@
+if (coop_same && !coop_leader && m_ready && m_room == room && instance_exists(o_player))
+{
+    for (var _i = 0; _i < ds_list_size(m_ids); _i++)
+    {
+        var _u = ds_list_find_value(m_ids, _i);
+        var _p = ds_map_find_value(m_inst, _u);
+        if (instance_exists(_p) && !ds_map_exists(m_killed, _u))
+        {
+            for (var _bi = 0; _bi < ds_list_size(_p.buffs); _bi++)
+            {
+                var _b = ds_list_find_value(_p.buffs, _bi);
+                if (instance_exists(_b))
+                {
+                    if (object_is_ancestor(_b.object_index, o_debuff))
+                    {
+                        var _bn = object_get_name(_b.object_index);
+                        var _new = 0;
+                        if (!variable_instance_exists(_b, "coop_d"))
+                        {
+                            _new = 1;
+                        }
+                        else
+                        {
+                            _new = (_b.duration > _b.coop_d || _b.stage > _b.coop_s);
+                        }
+                        _b.coop_d = _b.duration;
+                        _b.coop_s = _b.stage;
+                        if (_new && string_pos("o_db_inj", _bn) == 0 && _bn != "o_db_knockbacked")
+                        {
+                            var _own = _b.owner;
+                            var _my = 0;
+                            if (instance_exists(_own))
+                            {
+                                _my = is_player(_own);
+                                if (!_my && variable_instance_exists(_own, "owner"))
+                                {
+                                    if (instance_exists(_own.owner))
+                                    {
+                                        _my = is_player(_own.owner);
+                                    }
+                                }
+                            }
+                            if (_my)
+                            {
+                                ds_list_add(ev_q, "4|" + _bn + "|" + string(_b.duration) + "|" + string(_b.stage) + "|" + _u + "|0|");
+                                coop_dbg = "I put " + _bn + " on #" + _u;
+                            }
+                        }
+                    }
+                }
+            }
+            if (!_p.is_o_NPC_ancestor && (_p.xx != _p.coop_x || _p.yy != _p.coop_y))
+            {
+                ds_list_add(ev_q, "5|0|" + string(_p.xx) + "|" + string(_p.yy) + "|" + _u + "|0|");
+                _p.coop_x = _p.xx;
+                _p.coop_y = _p.yy;
+                _p.coop_hold = current_time + 900;
+            }
+            var _bk = ds_map_find_first(_p.Body_Parts_map);
+            while (!is_undefined(_bk))
+            {
+                var _cur = ds_map_find_value(_p.Body_Parts_map, _bk);
+                var _vn = "coop_bp_" + _bk;
+                if (variable_instance_exists(_p, _vn))
+                {
+                    var _was = variable_instance_get(_p, _vn);
+                    if (_cur < _was - 0.01)
+                    {
+                        ds_list_add(ev_q, "6|" + _bk + "|" + string_format(_was - _cur, 1, 3) + "|0|" + _u + "|0|");
+                    }
+                }
+                variable_instance_set(_p, _vn, _cur);
+                _bk = ds_map_find_next(_p.Body_Parts_map, _bk);
+            }
+        }
+    }
+}
+
+while (ds_list_size(ev_q) > 400)
+{
+    ds_list_delete(ev_q, 0);
+    ev_first += 1;
+}
+ev_wait -= 1;
+if (ds_list_size(ev_q) > 0 && ev_wait <= 0 && current_time - coop_last_seen < 5000)
+{
+    ev_wait = 6;
+    var _cnt = min(20, ds_list_size(ev_q));
+    buffer_seek(coop_out, 0, 0);
+    buffer_write(coop_out, 1, 199);
+    buffer_write(coop_out, 1, 15);
+    buffer_write(coop_out, 1, 12);
+    buffer_write(coop_out, 6, coop_uid);
+    buffer_write(coop_out, 6, ev_first);
+    buffer_write(coop_out, 1, _cnt);
+    for (var _e = 0; _e < _cnt; _e++)
+    {
+        buffer_write(coop_out, 11, ds_list_find_value(ev_q, _e));
+    }
+    event_user(4);
+}
+
+if (global.coop_guest)
+{
+    with (o_NPC)
+    {
+        if (ds_exists(contract_list, 2))
+        {
+            if (ds_list_size(contract_list) > 0)
+            {
+                contract_list = ds_list_create();
+            }
+        }
+    }
+}
+
+if (coop_leader && w_shared && instance_exists(o_player) && ghost_room >= 0 && global.playerGridX != -4)
+{
+    if (mir_buf >= 0 && mir_acked == mir_id)
+    {
+        buffer_delete(mir_buf);
+        mir_buf = -1;
+    }
+    mir_tick -= 1;
+    if (mir_buf < 0 && mir_tick <= 0)
+    {
+        mir_tick = 4;
+        event_perform(2, 11);
+    }
+    mir_wait -= 1;
+    if (mir_buf >= 0 && mir_wait <= 0)
+    {
+        mir_wait = 60;
+        buffer_seek(coop_out, 0, 0);
+        buffer_write(coop_out, 1, 199);
+        buffer_write(coop_out, 1, 15);
+        buffer_write(coop_out, 1, 13);
+        buffer_write(coop_out, 6, coop_uid);
+        buffer_write(coop_out, 6, mir_id);
+        buffer_write(coop_out, 3, mir_size);
+        var _pos = buffer_tell(coop_out);
+        buffer_copy(mir_buf, 0, mir_size, coop_out, _pos);
+        buffer_seek(coop_out, 0, _pos + mir_size);
+        event_user(4);
+    }
+}
+
+if (coop_leader)
+{
+    if (instance_exists(o_sleepController))
+    {
+        if (!sl_on && instance_exists(o_time_controller))
+        {
+            sl_on = 1;
+            sl_from = scr_timeGetTimestamp();
+        }
+        sl_type = o_sleepController.sleepType;
+    }
+    else
+    {
+        if (sl_on)
+        {
+            sl_on = 0;
+            var _slept = round((scr_timeGetTimestamp() - sl_from) / 60);
+            if (_slept > 0 && (sl_type < 12 || sl_type > 15))
+            {
+                ds_list_add(ev_q, "7|" + string(sl_type) + "|" + string(_slept) + "|0|0|0|");
+                coop_dbg = "slept " + string(_slept) + " h, friend sleeps too";
+            }
+        }
+    }
+}
+
+if (coop_clock && instance_exists(o_player) && instance_exists(o_time_controller) && instance_exists(o_coop_van))
+{
+    with (o_sleepController)
+    {
+        if (!variable_instance_exists(id, "coop_ok") && sleepHours > 0)
+        {
+            sleepHours = 0;
+            o_coop_net.coop_dbg = "Only the host can sleep. Your game was just saved";
+        }
+    }
+
+    if (sl_hours > 0)
+    {
+        sl_wait += 1;
+        if (o_player.in_battle <= 0 && !instance_exists(o_sleepController) && !instance_exists(o_smoothRoomChanger) && !instance_exists(o_dialogue))
+        {
+            var _kind = 3;
+            if (sl_type == 0 || sl_type == 5)
+            {
+                _kind = sl_type;
+            }
+            scr_smoothSaveSleep(-4, _kind, sl_hours, 0, 0, 1, -4, room_speed, 0);
+            if (instance_exists(o_sleepController))
+            {
+                o_sleepController.coop_ok = 1;
+                coop_dbg = "sleeping with the host: " + string(sl_hours) + " h";
+                sl_hours = 0;
+            }
+        }
+        if (sl_wait > 900)
+        {
+            sl_hours = 0;
+        }
+    }
+
+    if (ghost_time >= 0)
+    {
+        var _now = scr_timeGetTimestamp();
+        var _gap = ghost_time - _now;
+        if (_gap > 0)
+        {
+            var _go = 1;
+            if (_gap >= 50 && !instance_exists(o_sleepController))
+            {
+                t_hold += 1;
+                if (t_hold < 300 || sl_hours > 0 || o_coop_van.tr_on)
+                {
+                    _go = 0;
+                }
+            }
+            if (_go)
+            {
+                t_hold = 0;
+                scr_timePartsUpdate(min(_gap, 1440));
+                with (o_time_controller)
+                {
+                    event_user(4);
+                }
+            }
+        }
+        else
+        {
+            t_hold = 0;
+            if (_gap < -120)
+            {
+                var _left = ghost_time;
+                ds_map_set(global.timeDataMap, "months", _left div 43200);
+                _left = _left mod 43200;
+                ds_map_set(global.timeDataMap, "days", _left div 1440);
+                _left = _left mod 1440;
+                ds_map_set(global.timeDataMap, "hours", _left div 60);
+                ds_map_set(global.timeDataMap, "minutes", _left mod 60);
+            }
+        }
+    }
+
+    if (!ds_map_find_value(global.weatherDataMap, "active"))
+    {
+        ds_map_set(global.weatherDataMap, "progress", 0);
+    }
+
+    var _resting = 0;
+    with (o_Meditative_Attitude)
+    {
+        if (is_activate)
+        {
+            _resting = 1;
+        }
+    }
+    if (ghost_rest && !rest_seen && !_resting && coop_same && o_player.in_battle <= 0 && !instance_exists(o_dialogue))
+    {
+        with (o_Meditative_Attitude)
+        {
+            scr_guiInteractiveEventPerform(id, 4);
+        }
+        coop_dbg = "resting with the host";
+    }
+    if (!ghost_rest && _resting)
+    {
+        scr_rest_disable(o_player.id);
+        coop_dbg = "Rest works only while the host is resting";
+    }
+    rest_seen = ghost_rest;
+}
+
+if (coop_same && instance_exists(o_player))
+{
+    var _tq = ev_q;
+    var _quiet = (!t_on && !coop_leader);
+    var _allow = ",o_p_fire,o_acidpool,o_inferno_tile,o_coals_and_embers_tile,o_lava_tile,o_bone_fire,o_bonelake,o_skill_aura_smoke,o_skill_aura_poison_smoke,";
+    var _pcx = -1000;
+    var _pcy = -1000;
+    if (instance_exists(o_coop_friend))
+    {
+        _pcx = floor(o_coop_friend.xx / 26);
+        _pcy = floor(o_coop_friend.yy / 26);
+    }
+    var _lead = coop_leader;
+    var _back = m_rev;
+    with (o_mark_spell_damage)
+    {
+        if (!variable_instance_exists(id, "coop_t"))
+        {
+            coop_t = 1;
+            coop_ff = 0;
+            var _tn = object_get_name(object_index);
+            coop_a = (string_pos("," + _tn + ",", _allow) > 0);
+            if (!_quiet && string_pos("," + _tn + ",", _allow) > 0 && duration > 0)
+            {
+                var _ff = 0;
+                var _ou = "0";
+                if (instance_exists(owner))
+                {
+                    if (is_player(owner))
+                    {
+                        _ff = 1;
+                    }
+                    else
+                    {
+                        _ou = string(real(owner));
+                        if (!_lead)
+                        {
+                            if (ds_map_exists(_back, _ou))
+                            {
+                                _ou = ds_map_find_value(_back, _ou);
+                            }
+                        }
+                    }
+                }
+                var _dm = 0;
+                if (variable_instance_exists(id, "damage"))
+                {
+                    if (is_real(damage))
+                    {
+                        _dm = max(0, round(damage * 10));
+                    }
+                }
+                if (_lead || _ff)
+                {
+                    ds_list_add(_tq, "8|" + _tn + "|" + string(floor(x / 26) * 10000 + floor(y / 26)) + "|" + string(round(duration)) + "|" + _ou + "|" + string(_dm * 2 + _ff) + "|");
+                }
+            }
+        }
+        if (coop_a)
+        {
+            delay = (floor(x / 26) == _pcx && floor(y / 26) == _pcy);
+        }
+    }
+    t_on = 1;
+}
+else
+{
+    t_on = 0;
+}

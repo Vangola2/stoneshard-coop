@@ -1,0 +1,151 @@
+var _id = buffer_read(coop_in, 6);
+var _len = buffer_read(coop_in, 3);
+var _data = buffer_tell(coop_in);
+if (!global.coop_guest || coop_leader || _id == mir_have || _len <= 0 || _len > 30000)
+{
+    exit;
+}
+var _zip = buffer_create(_len, 0, 1);
+buffer_copy(coop_in, _data, _len, _zip, 0);
+var _raw = buffer_decompress(_zip);
+buffer_delete(_zip);
+if (_raw < 0)
+{
+    exit;
+}
+mir_have = _id;
+buffer_seek(_raw, 0, 0);
+var _key = buffer_read(_raw, 11);
+var _map = json_decode(buffer_read(_raw, 11));
+buffer_delete(_raw);
+if (_map < 0)
+{
+    exit;
+}
+if (_key == "#V" && instance_exists(o_coop_van))
+{
+    o_coop_van.v_map = _map;
+    with (o_coop_van)
+    {
+        event_user(2);
+    }
+}
+if (_key == "#T" && instance_exists(o_coop_van))
+{
+    o_coop_van.v_map = json_decode(ds_map_find_value(_map, "v"));
+    with (o_coop_van)
+    {
+        event_user(2);
+        tr_type = ds_map_find_value(_map, "type");
+        tr_hours = ds_map_find_value(_map, "hours");
+        tr_room = ds_map_find_value(_map, "room");
+        tr_x = ds_map_find_value(_map, "x");
+        tr_y = ds_map_find_value(_map, "y");
+        tr_tag = ds_map_find_value(_map, "tag");
+        tr_on = 1;
+    }
+    for (var _tn = 0; _tn < 2; _tn++)
+    {
+        if (ds_map_exists(_map, "k" + string(_tn)))
+        {
+            var _tk = ds_map_find_value(_map, "k" + string(_tn));
+            var _tv = json_decode(ds_map_find_value(_map, "j" + string(_tn)));
+            if (_tv >= 0)
+            {
+                if (ds_map_exists(global.globalmapLocationsDataMap, _tk))
+                {
+                    ds_map_delete(global.globalmapLocationsDataMap, _tk);
+                }
+                ds_map_add_map(global.globalmapLocationsDataMap, _tk, _tv);
+            }
+        }
+    }
+    ds_map_destroy(_map);
+}
+if (_key == "#Q")
+{
+    var _names = ds_map_keys_to_array(_map);
+    for (var _i = 0; _i < array_length(_names); _i++)
+    {
+        var _nm = _names[_i];
+        if (ds_map_is_map(_map, _nm))
+        {
+            if (ds_map_exists(global.questsDataMap, _nm))
+            {
+                ds_map_delete(global.questsDataMap, _nm);
+            }
+            ds_map_add_map(global.questsDataMap, _nm, ds_map_find_value(_map, _nm));
+        }
+    }
+}
+if (_key == "#C")
+{
+    if (ds_map_is_list(_map, "contractsDatabaseList") && ds_map_is_list(_map, "contractsDataList"))
+    {
+        ds_map_delete(global.saveDataMap, "contractsDataMap");
+        ds_map_add_map(global.saveDataMap, "contractsDataMap", _map);
+        global.contractsDatabaseList = ds_map_find_value(_map, "contractsDatabaseList");
+        global.contractsDataList = ds_map_find_value(_map, "contractsDataList");
+    }
+}
+if (_key == "#J")
+{
+    var _part = "questsList,contractsList,tasksCompletedList,tasksFailedList,";
+    while (string_length(_part) > 0)
+    {
+        var _at = string_pos(",", _part);
+        var _ln = string_copy(_part, 1, _at - 1);
+        _part = string_delete(_part, 1, _at);
+        if (ds_map_is_list(_map, _ln) && ds_map_is_list(global.journalDataMap, _ln))
+        {
+            ds_list_copy(ds_map_find_value(global.journalDataMap, _ln), ds_map_find_value(_map, _ln));
+        }
+    }
+    ds_map_set(global.journalDataMap, "diaryTask", ds_map_find_value(_map, "diaryTask"));
+    ds_map_set(global.journalDataMap, "diaryQuest", ds_map_find_value(_map, "diaryQuest"));
+}
+if (_key == "#Q" || _key == "#J")
+{
+    var _task = ds_map_find_value(global.journalDataMap, "diaryTask");
+    var _isq = ds_map_find_value(global.journalDataMap, "diaryQuest");
+    if (is_string(_task) && _isq)
+    {
+        if (ds_map_exists(global.questsDataMap, _task))
+        {
+            scr_journalDiaryUpdate(ds_map_find_value(global.questsDataMap, _task), 1, 0);
+        }
+    }
+}
+if (_key == "#W")
+{
+    for (var _w = 0; _w < 2; _w++)
+    {
+        var _from = "w";
+        var _to = global.weatherDataMap;
+        if (_w == 1)
+        {
+            _from = "s";
+            _to = global.smokeDataMap;
+        }
+        var _in = json_decode(ds_map_find_value(_map, _from));
+        if (_in >= 0)
+        {
+            var _wk = ds_map_find_first(_in);
+            while (!is_undefined(_wk))
+            {
+                ds_map_set(_to, _wk, ds_map_find_value(_in, _wk));
+                _wk = ds_map_find_next(_in, _wk);
+            }
+            ds_map_destroy(_in);
+        }
+    }
+    ds_map_destroy(_map);
+}
+if (string_char_at(_key, 1) != "#")
+{
+    if (ds_map_exists(global.globalmapLocationsDataMap, _key))
+    {
+        ds_map_delete(global.globalmapLocationsDataMap, _key);
+    }
+    ds_map_add_map(global.globalmapLocationsDataMap, _key, _map);
+}

@@ -1,0 +1,257 @@
+if (coop_same && coop_leader)
+{
+    if (h_room != room)
+    {
+        h_room = room;
+        ds_list_clear(h_ids);
+        ds_map_clear(h_dead);
+        ds_map_clear(h_left);
+        ds_map_clear(h_applied);
+        ds_map_clear(h_cred);
+        ds_map_clear(h_npo);
+        ds_map_clear(h_npx);
+        ds_map_clear(h_npy);
+    }
+    h_tick -= 1;
+    if (h_tick <= 0)
+    {
+        h_tick = 6;
+        var _ids = h_ids;
+        var _npo = h_npo;
+        var _npx = h_npx;
+        var _npy = h_npy;
+        with (o_NPC)
+        {
+            if (!variable_instance_exists(id, "coop_nh"))
+            {
+                coop_nh = HP;
+                coop_ht = -100000;
+            }
+            if (HP < coop_nh - 0.01)
+            {
+                coop_ht = current_time;
+            }
+            coop_nh = HP;
+            if (HP > 0 && state != "transition")
+            {
+                var _nk = string(real(id));
+                ds_map_set(_npo, _nk, object_index);
+                ds_map_set(_npx, _nk, xx);
+                ds_map_set(_npy, _nk, yy);
+                var _hot = (current_time - coop_ht < 8000);
+                if (!is_neutral && (state == "attack" || state == "flee" || state == "npc combat" || state == "search" || state == "alarm"))
+                {
+                    _hot = 1;
+                }
+                var _where = ds_list_find_index(_ids, id);
+                if (_hot && _where < 0)
+                {
+                    ds_list_add(_ids, id);
+                }
+                if (!_hot && _where >= 0)
+                {
+                    ds_list_delete(_ids, _where);
+                }
+            }
+        }
+        var _keys = ds_map_keys_to_array(h_npo);
+        for (var _q = 0; _q < array_length(_keys); _q++)
+        {
+            var _gone = real(_keys[_q]);
+            if (!instance_exists(_gone))
+            {
+                var _spot = -1;
+                for (var _w = 0; _w < ds_list_size(h_ids); _w++)
+                {
+                    if (real(ds_list_find_value(h_ids, _w)) == _gone)
+                    {
+                        _spot = _w;
+                    }
+                }
+                if (!ds_map_exists(h_dead, _keys[_q]))
+                {
+                    var _body = 0;
+                    var _bx = ds_map_find_value(h_npx, _keys[_q]);
+                    var _by = ds_map_find_value(h_npy, _keys[_q]);
+                    with (o_abstract_corpse)
+                    {
+                        if (point_distance(x, y, _bx, _by) < 40)
+                        {
+                            _body = 1;
+                        }
+                    }
+                    if (_body)
+                    {
+                        if (_spot < 0)
+                        {
+                            ds_list_add(h_ids, _gone);
+                        }
+                        ds_map_add(h_dead, _keys[_q], current_time);
+                    }
+                    else
+                    {
+                        if (_spot >= 0)
+                        {
+                            ds_list_delete(h_ids, _spot);
+                        }
+                        ds_map_delete(h_npo, _keys[_q]);
+                    }
+                }
+                else
+                {
+                    if (_spot < 0)
+                    {
+                        ds_map_delete(h_npo, _keys[_q]);
+                    }
+                }
+            }
+        }
+        with (o_enemy)
+        {
+            if (!is_o_NPC_ancestor && !isFakeMob && HP > 0)
+            {
+                if (ds_list_find_index(_ids, id) < 0)
+                {
+                    ds_list_add(_ids, id);
+                }
+            }
+        }
+        for (var i = ds_list_size(h_ids) - 1; i >= 0; i--)
+        {
+            var _id = ds_list_find_value(h_ids, i);
+            var _alive = 0;
+            if (instance_exists(_id))
+            {
+                if (_id.HP > 0)
+                {
+                    _alive = 1;
+                    var _la = _id.last_attacker;
+                    if (is_player(_la) || ds_map_exists(h_applied, string(real(_id))))
+                    {
+                        ds_map_set(h_cred, string(real(_id)), 1);
+                    }
+                    else
+                    {
+                        if (instance_exists(_la))
+                        {
+                            ds_map_set(h_cred, string(real(_id)), 0);
+                        }
+                    }
+                }
+            }
+            if (!_alive)
+            {
+                if (!ds_map_exists(h_dead, string(real(_id))))
+                {
+                    ds_map_add(h_dead, string(real(_id)), current_time);
+                }
+                if (current_time - ds_map_find_value(h_dead, string(real(_id))) > 3000)
+                {
+                    ds_map_delete(h_dead, string(real(_id)));
+                    ds_map_delete(h_left, string(real(_id)));
+                    ds_map_delete(h_applied, string(real(_id)));
+                    ds_map_delete(h_cred, string(real(_id)));
+                    ds_list_delete(h_ids, i);
+                }
+            }
+        }
+        var _total = ds_list_size(h_ids);
+        var _pos = 0;
+        var _first = 1;
+        while (_first || _pos < _total)
+        {
+            _first = 0;
+            var _n = min(28, _total - _pos);
+            buffer_seek(coop_out, 0, 0);
+            buffer_write(coop_out, 1, 199);
+            buffer_write(coop_out, 1, 15);
+            buffer_write(coop_out, 1, 2);
+            buffer_write(coop_out, 6, coop_uid);
+            buffer_write(coop_out, 6, room);
+            buffer_write(coop_out, 1, _n);
+            for (var k = 0; k < _n; k++)
+            {
+                var _e = ds_list_find_value(h_ids, _pos + k);
+                var _obj = 0;
+                var _ex = 0;
+                var _ey = 0;
+                var _hp = 0;
+                var _mhp = 1;
+                if (ds_map_exists(h_cred, string(real(_e))))
+                {
+                    _mhp = ds_map_find_value(h_cred, string(real(_e)));
+                }
+                var _dir = 1;
+                var _st = "idle";
+                if (!ds_map_exists(h_dead, string(real(_e))) && instance_exists(_e))
+                {
+                    _obj = _e.object_index;
+                    _ex = _e.xx;
+                    _ey = _e.yy;
+                    _hp = _e.HP;
+                    _mhp = _e.max_hp;
+                    if (_e.image_xscale < 0)
+                    {
+                        _dir = -1;
+                    }
+                    if (is_string(_e.state))
+                    {
+                        _st = string_copy(_e.state, 1, 12);
+                        if (instance_exists(o_coop_friend) && _st == "npc combat")
+                        {
+                            if (_e.target == o_coop_friend.id)
+                            {
+                                _st = "attack";
+                            }
+                        }
+                    }
+                }
+                if (_obj != 0)
+                {
+                    if (_e.is_o_NPC_ancestor && _st == "KO")
+                    {
+                        _hp = 0;
+                    }
+                }
+                else
+                {
+                    var _ek = string(real(_e));
+                    if (ds_map_exists(h_left, _ek) && !ds_map_exists(h_npo, _ek))
+                    {
+                        _hp = -1;
+                    }
+                    if (ds_map_exists(h_npo, _ek))
+                    {
+                        _obj = ds_map_find_value(h_npo, _ek);
+                        _ex = ds_map_find_value(h_npx, _ek);
+                        _ey = ds_map_find_value(h_npy, _ek);
+                    }
+                }
+                var _ap = 0;
+                if (ds_map_exists(h_applied, string(real(_e))))
+                {
+                    _ap = ds_map_find_value(h_applied, string(real(_e)));
+                }
+                buffer_write(coop_out, 6, real(_e));
+                buffer_write(coop_out, 3, _obj);
+                buffer_write(coop_out, 3, _ex);
+                buffer_write(coop_out, 3, _ey);
+                buffer_write(coop_out, 8, _hp);
+                buffer_write(coop_out, 8, _mhp);
+                buffer_write(coop_out, 2, _dir);
+                buffer_write(coop_out, 8, _ap);
+                buffer_write(coop_out, 11, _st);
+            }
+            event_user(4);
+            _pos += _n;
+        }
+    }
+}
+else
+{
+    if (h_room == room)
+    {
+        ds_list_clear(h_ids);
+    }
+    h_room = -1;
+}

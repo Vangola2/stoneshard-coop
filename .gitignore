@@ -1,0 +1,6 @@
+*.win
+*.exe
+*.patch
+bin/
+obj/
+releases/
