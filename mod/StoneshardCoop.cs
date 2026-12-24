@@ -9,7 +9,7 @@ namespace StoneshardCoop
         public override string Author => "Bohdan";
         public override string Name => "StoneshardCoop";
         public override string Description => "Co-op test, stage 4: shared world, enemies fight both players.";
-        public override string Version => "0.27.1.0";
+        public override string Version => "0.28.2.0";
         public override string TargetVersion => "0.9.4.25";
 
         public override void PatchMod()
@@ -21,6 +21,7 @@ namespace StoneshardCoop
             UndertaleGameObject van = Msl.AddObject("o_coop_van", "", "", false, true, true, CollisionShapeFlags.Circle);
             UndertaleGameObject hud = Msl.AddObject("o_coop_hud", "", "", true, true, true, CollisionShapeFlags.Circle);
             UndertaleGameObject act = Msl.AddObject("o_coop_act", "", "", true, true, true, CollisionShapeFlags.Circle);
+            Msl.AddObject("o_coop_fx", "s_empty", "", true, false, true, CollisionShapeFlags.Circle);
             Msl.AddNewEvent(friend, ModFiles.GetCode("coop_friend_create.gml"), EventType.Create, 0);
             Msl.AddNewEvent(friend, ModFiles.GetCode("coop_friend_draw.gml"), EventType.Draw, 0);
             Msl.AddNewEvent(box, ModFiles.GetCode("coop_box_create.gml"), EventType.Create, 0);
@@ -52,6 +53,9 @@ namespace StoneshardCoop
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_doors.gml"), EventType.Other, 19);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_wild.gml"), EventType.Other, 20);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_books.gml"), EventType.Other, 21);
+            Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_vissend.gml"), EventType.Other, 22);
+            Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_visread.gml"), EventType.Other, 23);
+            Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_visstep.gml"), EventType.Other, 24);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_draw.gml"), EventType.Draw, 0);
             Msl.AddNewEvent(net, ModFiles.GetCode("coop_create.gml"), EventType.Create, 0);
             Msl.AddNewEvent(net, ModFiles.GetCode("coop_step.gml"), EventType.Step, 0);

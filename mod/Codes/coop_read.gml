@@ -123,6 +123,13 @@ if (buffer_read(coop_in, 1) == 199 && buffer_read(coop_in, 1) == 18)
             event_user(6);
         }
     }
+    if (!_mine && _type == 17 && instance_exists(o_coop_act))
+    {
+        with (o_coop_act)
+        {
+            event_user(13);
+        }
+    }
     if (!_mine && _type == 11)
     {
         event_perform(2, 7);

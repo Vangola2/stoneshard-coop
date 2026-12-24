@@ -26,6 +26,14 @@ if (file_exists(_file))
                 sprite_delete(look_sprite);
             }
             look_sprite = _new;
+            if (instance_exists(o_coop_act))
+            {
+                with (o_coop_act)
+                {
+                    lg_text = "friend look received, size " + string(_len);
+                    event_user(8);
+                }
+            }
         }
         else
         {

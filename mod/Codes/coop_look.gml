@@ -15,6 +15,28 @@ if (!sprite_exists(_spr))
 {
     exit;
 }
+if (variable_global_exists("playerSpritePartsArray"))
+{
+    var _sig = "";
+    for (var _pp = 0; _pp < global.playerSpritePartsArrayHeight; _pp++)
+    {
+        var _one = global.playerSpritePartsArray[_pp];
+        _sig += string(_one[0]) + ":" + string(_one[1]) + ",";
+    }
+    if (_sig != look_sig)
+    {
+        look_sig = _sig;
+        look_soon = 3;
+    }
+}
+if (look_soon > 0)
+{
+    look_soon -= 1;
+    if (look_soon == 0)
+    {
+        look_tick = 0;
+    }
+}
 look_tick -= 1;
 if (look_tick <= 0 || _spr != look_seen)
 {
@@ -43,6 +65,7 @@ if (look_tick <= 0 || _spr != look_seen)
                 look_yo = sprite_get_yoffset(_spr);
                 look_id = 1 + (get_timer() mod 1999999999);
                 look_wait = 0;
+                look_try = 0;
             }
             else
             {
@@ -54,7 +77,20 @@ if (look_tick <= 0 || _spr != look_seen)
 look_wait -= 1;
 if (look_id != 0 && look_acked != look_id && look_wait <= 0)
 {
-    look_wait = 60;
+    look_wait = 30;
+    look_try += 1;
+    if (look_try > 5)
+    {
+        look_wait = 90;
+    }
+    if (instance_exists(o_coop_act) && (look_try == 1 || look_try == 10))
+    {
+        with (o_coop_act)
+        {
+            lg_text = "my look sent, try " + string(other.look_try) + ", size " + string(other.look_size);
+            event_user(8);
+        }
+    }
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
     buffer_write(coop_out, 1, 18);

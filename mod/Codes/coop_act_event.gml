@@ -77,14 +77,26 @@ if (_code == "20")
 }
 if (_code == "14")
 {
-    var _spr = asset_get_index(ev_p[1]);
+    var _pic = ev_p[1];
+    var _way = "";
+    var _img = 0;
+    var _col = string_pos(":", _pic);
+    if (_col > 0)
+    {
+        _way = string_char_at(_pic, _col + 1);
+        _img = real(string_delete(_pic, 1, _col + 1));
+        _pic = string_copy(_pic, 1, _col - 1);
+    }
+    var _spr = asset_get_index(_pic);
     if (sprite_exists(_spr) && ds_list_size(sh_list) < 40)
     {
         var _sx = real(ev_p[2]);
         var _sy = real(ev_p[3]);
         var _ex = real(ev_p[4]);
         var _ey = real(ev_p[5]);
-        var _fly = array_create(7);
+        var _fly = array_create(9);
+        _fly[7] = _way;
+        _fly[8] = _img;
         _fly[0] = _spr;
         _fly[1] = _sx;
         _fly[2] = _sy;
@@ -112,9 +124,19 @@ if (_code == "14")
         {
             _by.diss = min(300, _by.diss + 120);
             _by.drawdir = point_direction(_sx, _sy, _ex, _ey) + 180;
-            with (_by)
+            if (_way == "")
             {
-                scr_audio_play_at(choose(snd_arrow_hit_1, snd_arrow_hit_2));
+                with (_by)
+                {
+                    scr_audio_play_at(choose(snd_arrow_hit_1, snd_arrow_hit_2));
+                }
+            }
+            else
+            {
+                with (_by)
+                {
+                    scr_audio_play_at(snd_throw);
+                }
             }
         }
     }

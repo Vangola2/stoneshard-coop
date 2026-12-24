@@ -45,8 +45,27 @@ for (var _q = ds_list_size(sh_list) - 1; _q >= 0; _q--)
         var _fx = lerp(_fly[1], _fly[3], _part);
         var _fy = lerp(_fly[2], _fly[4], _part);
         var _fd = point_direction(_fly[1], _fly[2], _fly[3], _fly[4]);
-        draw_sprite_ext(_fly[0], floor(current_time / 80), _fx, _fy + 6, 1, 1, _fd, 0, 0.3);
-        draw_sprite_ext(_fly[0], floor(current_time / 80), _fx, _fy - 14 * (_part - _part * _part), 1, 1, _fd, 16777215, 1);
+        if (_fly[7] == "")
+        {
+            draw_sprite_ext(_fly[0], floor(current_time / 80), _fx, _fy + 6, 1, 1, _fd, 0, 0.3);
+            draw_sprite_ext(_fly[0], floor(current_time / 80), _fx, _fy - 14 * (_part - _part * _part), 1, 1, _fd, 16777215, 1);
+        }
+        else
+        {
+            var _far = point_distance(_fly[1], _fly[2], _fly[3], _fly[4]);
+            var _spin = _far * (1 - _part) * 3;
+            if (_fly[7] == "P")
+            {
+                var _sd = 1;
+                if (_fly[3] < _fly[1])
+                {
+                    _sd = -1;
+                }
+                _spin = _fd - 40 * _part * _sd + 180;
+            }
+            draw_sprite_ext(_fly[0], _fly[8], _fx, _fy + 6, 1, 1, _spin, 0, 0.3);
+            draw_sprite_ext(_fly[0], _fly[8], _fx, _fy - 80 * (_part - _part * _part), 1, 1, _spin, 16777215, 1);
+        }
     }
 }
 var _net = o_coop_net.id;

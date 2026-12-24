@@ -12,7 +12,7 @@ if (lg_time == 0 || lg_state == "")
             file_delete("coop_log.txt");
         }
     }
-    lg_text = "===== game started, mod 0.27.1";
+    lg_text = "===== game started, mod 0.28.2";
     event_user(8);
 }
 if (_now - lg_time > 1500)
@@ -254,9 +254,23 @@ if (_open)
             if (speed > 2 && sprite_exists(sprite_index) && instance_exists(target))
             {
                 coop_k = 1;
-                if (point_distance(x, y, target.x, target.y) > 30)
+                var _thrown = (object_index == o_throwed_loot);
+                if (point_distance(x, y, target.x, target.y) > 30 - 14 * _thrown)
                 {
-                    ds_list_add(_net.ev_q, "14|" + sprite_get_name(sprite_index) + "|" + string(floor(x)) + "|" + string(floor(y)) + "|" + string(floor(target.x)) + "|" + string(floor(target.y - 12)) + "|");
+                    var _what = sprite_get_name(sprite_index);
+                    if (_thrown)
+                    {
+                        var _way = "S";
+                        if (is_string(type))
+                        {
+                            if (type == "spear")
+                            {
+                                _way = "P";
+                            }
+                        }
+                        _what += ":" + _way + string(floor(image_index));
+                    }
+                    ds_list_add(_net.ev_q, "14|" + _what + "|" + string(floor(x)) + "|" + string(floor(y)) + "|" + string(floor(target.x)) + "|" + string(floor(target.y - 12)) + "|");
                     _net.ev_wait = min(_net.ev_wait, 1);
                     _net.coop_dbg = "shot sent: " + sprite_get_name(sprite_index);
                 }
@@ -442,6 +456,8 @@ if (f_age > 60 && (f_age mod 6) == 0)
     event_user(9);
 }
 event_user(10);
+event_user(14);
+event_user(12);
 if (_net.coop_state >= 2 && (f_age mod 15) == 0)
 {
     event_user(11);

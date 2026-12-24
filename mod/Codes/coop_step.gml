@@ -32,6 +32,7 @@ else
         global.timeScale = 1;
         ghost_time = -1;
         sl_hours = 0;
+        sl_save = 0;
     }
 }
 with (o_coop_van)

@@ -197,8 +197,13 @@ if (coop_leader)
         {
             sl_on = 1;
             sl_from = scr_timeGetTimestamp();
+            sl_kept = 0;
         }
         sl_type = o_sleepController.sleepType;
+        if (o_sleepController.sleepSave)
+        {
+            sl_kept = 1;
+        }
     }
     else
     {
@@ -206,9 +211,9 @@ if (coop_leader)
         {
             sl_on = 0;
             var _slept = round((scr_timeGetTimestamp() - sl_from) / 60);
-            if (_slept > 0 && (sl_type < 12 || sl_type > 15))
+            if ((_slept > 0 || sl_kept) && (sl_type < 12 || sl_type > 15))
             {
-                ds_list_add(ev_q, "7|" + string(sl_type) + "|" + string(_slept) + "|0|0|0|");
+                ds_list_add(ev_q, "7|" + string(sl_type) + "|" + string(max(0, _slept)) + "|" + string(real(sl_kept)) + "|0|0|");
                 coop_dbg = "slept " + string(_slept) + " h, friend sleeps too";
             }
         }
@@ -226,27 +231,56 @@ if (coop_clock && instance_exists(o_player) && instance_exists(o_time_controller
         }
     }
 
-    if (sl_hours > 0)
+    if (sl_hours > 0 || sl_save)
     {
         sl_wait += 1;
-        if (o_player.in_battle <= 0 && !instance_exists(o_sleepController) && !instance_exists(o_smoothRoomChanger) && !instance_exists(o_dialogue))
+        if (!o_coop_act.dn_on && o_player.in_battle <= 0 && !instance_exists(o_sleepController) && !instance_exists(o_smoothRoomChanger) && !instance_exists(o_dialogue))
         {
             var _kind = 3;
             if (sl_type == 0 || sl_type == 5)
             {
                 _kind = sl_type;
             }
-            scr_smoothSaveSleep(-4, _kind, sl_hours, 0, 0, 1, -4, room_speed, 0);
+            scr_smoothSaveSleep(-4, _kind, sl_hours, 0, sl_save, sl_hours > 0, -4, room_speed, 0);
             if (instance_exists(o_sleepController))
             {
                 o_sleepController.coop_ok = 1;
                 coop_dbg = "sleeping with the host: " + string(sl_hours) + " h";
+                if (sl_save)
+                {
+                    with (o_loading)
+                    {
+                        alarm[0] = room_speed * 4;
+                    }
+                    coop_dbg += ", game saved";
+                    var _told = "The game is saved together with the host";
+                    if (global.language == 1)
+                    {
+                        _told = "Игра сохранена вместе с хостом";
+                    }
+                    with (o_coop_act)
+                    {
+                        lg_text = "sleep save made, hours " + string(other.sl_hours);
+                        event_user(8);
+                    }
+                    if (instance_exists(o_coop_hud))
+                    {
+                        with (o_coop_hud)
+                        {
+                            lg_busy = 1;
+                            scr_actionsLogUpdate(_told);
+                            lg_busy = 0;
+                        }
+                    }
+                }
                 sl_hours = 0;
+                sl_save = 0;
             }
         }
-        if (sl_wait > 900)
+        if (sl_wait > 3600)
         {
             sl_hours = 0;
+            sl_save = 0;
         }
     }
 

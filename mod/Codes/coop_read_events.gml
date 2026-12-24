@@ -37,6 +37,7 @@ for (var _i = 0; _i < _num; _i++)
         {
             sl_type = real(_parts[1]);
             sl_hours = real(_parts[2]);
+            sl_save = (_parts[3] == "1");
             sl_wait = 0;
         }
         if (_code == "8" && coop_same && instance_exists(o_player) && instance_exists(o_controller))
