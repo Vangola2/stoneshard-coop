@@ -122,6 +122,37 @@ for (var j = ds_list_size(m_ids) - 1; j >= 0; j--)
     }
 }
 
+var _rv = m_rev;
+var _tot = m_total;
+var _kil = m_killed;
+with (o_enemy_pass_flesh_explosion)
+{
+    if (save_counter > 0 && instance_exists(owner))
+    {
+        var _bk = string(real(owner.id));
+        if (ds_map_exists(_rv, _bk))
+        {
+            save_counter = 0;
+            var _bu = ds_map_find_value(_rv, _bk);
+            if (!variable_instance_exists(owner.id, "coop_boom") && !ds_map_exists(_kil, _bu))
+            {
+                owner.coop_boom = 1;
+                ds_map_set(_tot, _bu, ds_map_find_value(_tot, _bu) + 100000);
+            }
+        }
+    }
+}
+with (o_enemy_pass_inevitable_doom)
+{
+    if (save_counter > 0 && instance_exists(owner))
+    {
+        if (ds_map_exists(_rv, string(real(owner.id))))
+        {
+            save_counter = 0;
+        }
+    }
+}
+
 m_tick -= 1;
 if (m_tick <= 0)
 {
@@ -156,7 +187,7 @@ if (m_tick <= 0)
     var _count = 0;
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 18);
+    buffer_write(coop_out, 1, 19);
     buffer_write(coop_out, 1, 3);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 6, room);

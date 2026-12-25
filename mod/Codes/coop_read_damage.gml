@@ -83,6 +83,25 @@ for (var i = 0; i < _n; i++)
                         }
                     }
                     _e.HP = max(0, _before - (_t - _old));
+                    if (_e.HP <= 0)
+                    {
+                        with (o_skill_passive)
+                        {
+                            if (owner == _e)
+                            {
+                                target = _e;
+                                damage = _t - _old;
+                                event_user(12);
+                            }
+                        }
+                        if (instance_exists(_e))
+                        {
+                            if (_e.HP > 0)
+                            {
+                                coop_dbg = "#" + _key + " is not dead yet: last breath";
+                            }
+                        }
+                    }
                 }
                 coop_dbg = "friend hit #" + _key + ": HP " + string(_before) + " -> " + string(_e.HP);
             }

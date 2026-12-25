@@ -37,6 +37,10 @@ for (var i = 0; i < _n; i++)
     var _dir = buffer_read(coop_in, 2);
     var _ap = buffer_read(coop_in, 8);
     var _st = buffer_read(coop_in, 11);
+    var _bs = buffer_read(coop_in, 3);
+    var _as = buffer_read(coop_in, 3);
+    var _ice = (abs(_dir) > 1);
+    _dir = sign(_dir);
     var _calm = 0;
     if (string_char_at(_st, 1) == "~")
     {
@@ -260,6 +264,112 @@ for (var i = 0; i < _n; i++)
                         _p.coop_y = _p.yy;
                     }
                     _p.image_xscale = _dir * abs(_p.image_xscale);
+                    if (!_calm && !object_is_ancestor(_p.object_index, o_bird_parent))
+                    {
+                        with (_p)
+                        {
+                            if (!variable_instance_exists(id, "coop_as"))
+                            {
+                                coop_as = 0;
+                                coop_ac = 0;
+                                coop_hs = 0;
+                                coop_sd = 1;
+                                coop_ia = 0;
+                            }
+                            if (_bs > 0 && !is_o_NPC_ancestor && sprite_exists(_bs))
+                            {
+                                if (default_sprite != _bs)
+                                {
+                                    var _stand = (sprite_index == default_sprite);
+                                    default_sprite = _bs;
+                                    if (_stand)
+                                    {
+                                        sprite_index = _bs;
+                                        spr = _bs;
+                                        scr_set_hl();
+                                    }
+                                }
+                            }
+                            if (_as > 0 && sprite_exists(_as))
+                            {
+                                if (_ice)
+                                {
+                                    if (sprite_index != _as)
+                                    {
+                                        sprite_index = _as;
+                                        spr = _as;
+                                        scr_set_hl();
+                                    }
+                                    image_speed = 0;
+                                    coop_as = _as;
+                                    coop_ac = 0;
+                                }
+                                else if (coop_as != _as)
+                                {
+                                    coop_as = _as;
+                                    coop_ac = 0;
+                                    scr_npc_change_animation(_as, 1, image_xscale);
+                                }
+                                else if (sprite_index != _as)
+                                {
+                                    coop_ac += 1;
+                                    if (coop_ac >= 4)
+                                    {
+                                        coop_ac = 0;
+                                        if (!coop_hs)
+                                        {
+                                            coop_hs = 1;
+                                            coop_sd = set_default_sprite;
+                                            coop_ia = isIdleAnimation;
+                                        }
+                                        set_default_sprite = 0;
+                                        isIdleAnimation = 1;
+                                        scr_npc_change_animation(_as, 1, image_xscale);
+                                    }
+                                }
+                                else
+                                {
+                                    coop_ac = 0;
+                                }
+                            }
+                            else
+                            {
+                                coop_as = 0;
+                                var _home = _bs;
+                                if (_home > 0 && sprite_exists(_home) && sprite_index != _home)
+                                {
+                                    coop_ac += 1;
+                                    if (coop_ac >= 10 || coop_hs)
+                                    {
+                                        coop_ac = 0;
+                                        if (is_o_NPC_ancestor)
+                                        {
+                                            scr_npc_change_sprite_idle(_home);
+                                        }
+                                        else
+                                        {
+                                            sprite_index = _home;
+                                            spr = _home;
+                                            image_index = 0;
+                                            image_speed = !_ice;
+                                            is_life = 1;
+                                            scr_set_hl();
+                                        }
+                                    }
+                                }
+                                else
+                                {
+                                    coop_ac = 0;
+                                }
+                                if (coop_hs)
+                                {
+                                    coop_hs = 0;
+                                    set_default_sprite = coop_sd;
+                                    isIdleAnimation = coop_ia;
+                                }
+                            }
+                        }
+                    }
                 }
             }
         }

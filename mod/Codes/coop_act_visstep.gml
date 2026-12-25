@@ -10,7 +10,7 @@ with (o_coop_fx)
         }
         instance_destroy();
     }
-    else if (kind >= 2 && instance_exists(o_coop_friend))
+    else if (kind >= 2 && instance_exists(o_coop_ghost))
     {
         var _flip = 1;
         if (kind < 4)
@@ -21,13 +21,13 @@ with (o_coop_fx)
                 _flip = 1;
             }
         }
-        x = o_coop_friend.x + offx * _flip;
-        y = o_coop_friend.y + offy;
+        x = o_coop_ghost.x + offx * _flip;
+        y = o_coop_ghost.y + offy;
         image_xscale = xs * _flip;
-        depth = o_coop_friend.depth - 2;
+        depth = o_coop_ghost.depth - 2;
         if (kind == 3 || kind == 5)
         {
-            depth = o_coop_friend.depth + 1;
+            depth = o_coop_ghost.depth + 1;
         }
     }
 }

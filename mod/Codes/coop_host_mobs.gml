@@ -303,10 +303,10 @@ if (coop_same && coop_leader)
         while (_first || _pos < _total)
         {
             _first = 0;
-            var _n = min(28, _total - _pos);
+            var _n = min(24, _total - _pos);
             buffer_seek(coop_out, 0, 0);
             buffer_write(coop_out, 1, 199);
-            buffer_write(coop_out, 1, 18);
+            buffer_write(coop_out, 1, 19);
             buffer_write(coop_out, 1, 2);
             buffer_write(coop_out, 6, coop_uid);
             buffer_write(coop_out, 6, room);
@@ -324,6 +324,8 @@ if (coop_same && coop_leader)
                     _mhp = ds_map_find_value(h_cred, string(real(_e)));
                 }
                 var _dir = 1;
+                var _bs = 0;
+                var _as = 0;
                 var _st = "idle";
                 if (!ds_map_exists(h_dead, string(real(_e))) && instance_exists(_e))
                 {
@@ -335,6 +337,37 @@ if (coop_same && coop_leader)
                     if (_e.image_xscale < 0)
                     {
                         _dir = -1;
+                    }
+                    if (_e.is_o_NPC_ancestor)
+                    {
+                        if (_e.sprite_index != _e.default_sprite && _e.sprite_index != _e.fight_sprite && _e.image_speed > 0)
+                        {
+                            _as = _e.sprite_index;
+                        }
+                        else
+                        {
+                            _bs = _e.sprite_index;
+                        }
+                    }
+                    else
+                    {
+                        _bs = _e.default_sprite;
+                        if (_e.sprite_index != _bs)
+                        {
+                            _as = _e.sprite_index;
+                        }
+                    }
+                    if (_e.image_speed == 0)
+                    {
+                        _dir *= 2;
+                    }
+                    if (_bs < 0 || _bs > 65535)
+                    {
+                        _bs = 0;
+                    }
+                    if (_as < 0 || _as > 65535)
+                    {
+                        _as = 0;
                     }
                     if (is_string(_e.state))
                     {
@@ -395,6 +428,8 @@ if (coop_same && coop_leader)
                 buffer_write(coop_out, 2, _dir);
                 buffer_write(coop_out, 8, _ap);
                 buffer_write(coop_out, 11, _st);
+                buffer_write(coop_out, 3, _bs);
+                buffer_write(coop_out, 3, _as);
             }
             event_user(4);
             _pos += _n;

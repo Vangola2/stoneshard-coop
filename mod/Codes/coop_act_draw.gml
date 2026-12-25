@@ -108,6 +108,38 @@ if (_net.coop_same && _net.ghost_down)
     }
     scr_draw_text_transformed_shadow(_net.ghost_x, _net.ghost_y - 26, _c, 0.5, 0.5, 0, make_colour_rgb(240, 90, 70), 1);
 }
+if (mn_on)
+{
+    var _over = -1;
+    if (mouse_x >= mn_x && mouse_x < mn_x + 104)
+    {
+        _over = floor((mouse_y - mn_y - 13) / 13);
+    }
+    var _oldc = draw_get_colour();
+    var _olda = draw_get_alpha();
+    draw_set_alpha(0.92);
+    draw_set_colour(make_colour_rgb(16, 14, 18));
+    draw_rectangle(mn_x, mn_y, mn_x + 104, mn_y + 40, 0);
+    draw_set_colour(make_colour_rgb(110, 96, 74));
+    draw_rectangle(mn_x, mn_y, mn_x + 104, mn_y + 40, 1);
+    if (_over == 0 || _over == 1)
+    {
+        draw_set_colour(make_colour_rgb(58, 48, 36));
+        draw_rectangle(mn_x + 2, mn_y + 13 + _over * 13, mn_x + 102, mn_y + 25 + _over * 13, 0);
+    }
+    draw_set_alpha(_olda);
+    draw_set_colour(_oldc);
+    var _m1 = "Share my map";
+    var _m2 = "Cancel";
+    if (_ru)
+    {
+        _m1 = "Поделиться картой";
+        _m2 = "Отмена";
+    }
+    scr_draw_text_transformed_shadow(mn_x + 52, mn_y + 7, _nick, 0.5, 0.5, 0, make_colour_rgb(230, 200, 110), 1);
+    scr_draw_text_transformed_shadow(mn_x + 52, mn_y + 19, _m1, 0.5, 0.5, 0, make_colour_rgb(220, 220, 220), 1);
+    scr_draw_text_transformed_shadow(mn_x + 52, mn_y + 32, _m2, 0.5, 0.5, 0, make_colour_rgb(160, 160, 160), 1);
+}
 if (lost_lock)
 {
     var _s = string(ceil((60000 - (current_time - lost_t)) / 1000));

@@ -308,7 +308,7 @@ vs_seq += 1;
 var _out = _net.coop_out;
 buffer_seek(_out, 0, 0);
 buffer_write(_out, 1, 199);
-buffer_write(_out, 1, 18);
+buffer_write(_out, 1, 19);
 buffer_write(_out, 1, 17);
 buffer_write(_out, 6, _net.coop_uid);
 buffer_write(_out, 6, vs_seq);
@@ -320,8 +320,17 @@ for (var _i = 0; _i < _n; _i++)
     var _ex = _e.x;
     var _ey = _e.y;
     var _dp = _e.depth;
+    var _sx = _e.image_xscale;
+    if (_k[_i] == 2 && _e.object_index == o_onUnitEffectLantern)
+    {
+        _ex = _e.x - o_player.x;
+        _ey = _e.y - o_player.y;
+        _dp = 0;
+        _k[_i] = 4;
+    }
     if (_k[_i] == 2)
     {
+        _sx = _e.scaleBaseX;
         _ex = _e.offsetBaseX;
         _ey = _e.offsetBaseY;
         _dp = 0;
@@ -340,7 +349,7 @@ for (var _i = 0; _i < _n; _i++)
     buffer_write(_out, 1, clamp(floor(_e.image_index), 0, 255));
     buffer_write(_out, 4, clamp(round(_ex), -30000, 30000));
     buffer_write(_out, 4, clamp(round(_ey), -30000, 30000));
-    buffer_write(_out, 4, clamp(round(_e.image_xscale * 100), -30000, 30000));
+    buffer_write(_out, 4, clamp(round(_sx * 100), -30000, 30000));
     buffer_write(_out, 4, clamp(round(_e.image_yscale * 100), -30000, 30000));
     buffer_write(_out, 4, round(_e.image_angle) mod 360);
     buffer_write(_out, 1, clamp(round(_e.image_alpha * 100), 0, 100));

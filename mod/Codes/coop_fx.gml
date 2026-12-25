@@ -131,7 +131,7 @@ if (ds_list_size(ev_q) > 0 && ev_wait <= 0 && current_time - coop_last_seen < 50
     var _cnt = min(20, ds_list_size(ev_q));
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 18);
+    buffer_write(coop_out, 1, 19);
     buffer_write(coop_out, 1, 12);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 6, ev_first);
@@ -177,7 +177,7 @@ if (coop_leader && w_shared && instance_exists(o_player) && ghost_room >= 0 && g
         mir_wait = 60 + ceil(mir_size / 300);
         buffer_seek(coop_out, 0, 0);
         buffer_write(coop_out, 1, 199);
-        buffer_write(coop_out, 1, 18);
+        buffer_write(coop_out, 1, 19);
         buffer_write(coop_out, 1, 13);
         buffer_write(coop_out, 6, coop_uid);
         buffer_write(coop_out, 6, mir_id);

@@ -20,7 +20,7 @@ if (f_stats <= 0 && coop_same && instance_exists(o_player))
     }
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 18);
+    buffer_write(coop_out, 1, 19);
     buffer_write(coop_out, 1, 8);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 11, json_encode(_map));
@@ -87,7 +87,7 @@ if (_seek)
             w_req_t = current_time;
             buffer_seek(coop_out, 0, 0);
             buffer_write(coop_out, 1, 199);
-            buffer_write(coop_out, 1, 18);
+            buffer_write(coop_out, 1, 19);
             buffer_write(coop_out, 1, 10);
             buffer_write(coop_out, 6, coop_uid);
             buffer_write(coop_out, 6, w_in_id);

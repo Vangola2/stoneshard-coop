@@ -14,6 +14,14 @@ if (_code == "15" || _code == "16" || _code == "18" || _code == "19")
     }
     exit;
 }
+if (_code == "21" || _code == "22")
+{
+    if (ds_list_size(mp_in) < 3000)
+    {
+        ds_list_add(mp_in, ev_p);
+    }
+    exit;
+}
 if (!instance_exists(o_player))
 {
     exit;

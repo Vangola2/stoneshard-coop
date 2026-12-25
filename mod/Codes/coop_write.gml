@@ -70,7 +70,7 @@ if (instance_exists(o_coop_hud))
 }
 buffer_seek(coop_out, 0, 0);
 buffer_write(coop_out, 1, 199);
-buffer_write(coop_out, 1, 18);
+buffer_write(coop_out, 1, 19);
 buffer_write(coop_out, 1, 1);
 buffer_write(coop_out, 6, coop_uid);
 buffer_write(coop_out, 6, _r);
@@ -110,6 +110,42 @@ if (instance_exists(o_player) && !coop_leader && !w_joined)
     _own = 1;
 }
 buffer_write(coop_out, 1, _own);
+var _lamp = 0;
+var _lx = 0;
+var _ly = 0;
+if (instance_exists(o_player))
+{
+    with (o_onUnitEffectCandleFireLight)
+    {
+        if (ownerIsPlayer && !isDestroyable && instance_exists(light))
+        {
+            _lamp = 3;
+            _lx = light.x - o_player.x;
+            _ly = light.y - o_player.y;
+        }
+    }
+    with (o_onUnitEffectLantern)
+    {
+        if (ownerIsPlayer && !isDestroyable && instance_exists(light))
+        {
+            _lamp = 2;
+            _lx = light.x - o_player.x;
+            _ly = light.y - o_player.y;
+        }
+    }
+    with (o_onUnitEffectTorchFireLight)
+    {
+        if (ownerIsPlayer && !isDestroyable && instance_exists(light))
+        {
+            _lamp = 1;
+            _lx = light.x - o_player.x;
+            _ly = light.y - o_player.y;
+        }
+    }
+}
+buffer_write(coop_out, 1, _lamp);
+buffer_write(coop_out, 2, clamp(round(_lx), -60, 60));
+buffer_write(coop_out, 2, clamp(round(_ly), -60, 60));
 buffer_write(coop_out, 6, _boxh);
 buffer_write(coop_out, 11, _boxo);
 buffer_write(coop_out, 11, _name);

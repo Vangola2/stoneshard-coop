@@ -224,3 +224,6 @@ look_soon = 0;
 look_try = 0;
 sl_save = 0;
 sl_kept = 0;
+ghost_lamp = 0;
+ghost_lampx = 0;
+ghost_lampy = 0;

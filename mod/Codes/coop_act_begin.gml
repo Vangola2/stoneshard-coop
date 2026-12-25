@@ -103,3 +103,58 @@ if (_net.coop_same && _net.ghost_down && mouse_check_button_pressed(1) && !globa
         }
     }
 }
+
+if (mn_on)
+{
+    if (!_net.coop_same || _net.ghost_down || global.skill_activate || current_time - mn_t > 12000 || !mp_live)
+    {
+        mn_on = 0;
+    }
+    else
+    {
+        if (mouse_check_button_pressed(1) || mouse_check_button_pressed(2))
+        {
+            var _pick = -1;
+            if (mouse_check_button_pressed(1) && mouse_x >= mn_x && mouse_x < mn_x + 104)
+            {
+                _pick = floor((mouse_y - mn_y - 13) / 13);
+            }
+            mouse_clear(1);
+            mouse_clear(2);
+            mn_on = 0;
+            if (_pick == 0)
+            {
+                var _word = " shares the map";
+                if (global.language == 1)
+                {
+                    _word = " делится картой";
+                }
+                mp_sent = current_time;
+                mp_send = 1;
+                scr_actionsLogUpdate("~lg~" + scr_id_get_name(o_player.id) + "~/~" + _word);
+            }
+        }
+    }
+}
+else
+{
+    if (_net.coop_same && !_net.ghost_down && mp_live && mouse_check_button_pressed(2) && !global.skill_activate && !instance_exists(o_globalmap) && !instance_exists(o_dialogue))
+    {
+        var _hit = (abs(mouse_x - _net.ghost_x) < 13 && mouse_y > _net.ghost_y - 30 && mouse_y < _net.ghost_y + 13);
+        if (_hit && instance_exists(global.guiController))
+        {
+            if (instance_exists(global.guiController.interactiveObjectFocus))
+            {
+                _hit = 0;
+            }
+        }
+        if (_hit && current_time - mp_sent > 5000)
+        {
+            mouse_clear(2);
+            mn_on = 1;
+            mn_x = _net.ghost_x + 12;
+            mn_y = _net.ghost_y - 30;
+            mn_t = current_time;
+        }
+    }
+}
