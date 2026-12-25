@@ -12,7 +12,7 @@ if (lg_time == 0 || lg_state == "")
             file_delete("coop_log.txt");
         }
     }
-    lg_text = "===== game started, mod 0.29";
+    lg_text = "===== game started, mod 0.29.2";
     event_user(8);
 }
 if (_now - lg_time > 1500)

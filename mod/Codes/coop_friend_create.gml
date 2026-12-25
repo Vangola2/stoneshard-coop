@@ -94,3 +94,16 @@ attributes_owner_depender = 0;
 size = "coop";
 is_hostile = 0;
 state = "idle";
+if (variable_global_exists("enemy_balance_csv"))
+{
+    var _tab = global.enemy_balance_csv;
+    for (var _r = 1; _r < array_length(_tab); _r++)
+    {
+        var _line = _tab[_r];
+        if (mobIndex <= 0 && _line[0] == "Generic NPC")
+        {
+            mobIndex = _r;
+        }
+    }
+}
+Stun_Immunity = 0;

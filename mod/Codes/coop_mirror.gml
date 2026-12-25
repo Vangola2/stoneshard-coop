@@ -46,6 +46,15 @@ if (mir_scan > 5)
     _key = _names[mir_scan - 6];
 }
 mir_scan += 1;
+if (pr_left > 0)
+{
+    pr_left -= 1;
+    var _spot = string(global.playerGridX) + "_" + string(global.playerGridY);
+    if (ds_map_exists(global.globalmapLocationsDataMap, _spot))
+    {
+        _key = _spot;
+    }
+}
 var _js = "";
 var _hs = "";
 if (_key == "#W")

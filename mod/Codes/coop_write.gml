@@ -70,7 +70,7 @@ if (instance_exists(o_coop_hud))
 }
 buffer_seek(coop_out, 0, 0);
 buffer_write(coop_out, 1, 199);
-buffer_write(coop_out, 1, 19);
+buffer_write(coop_out, 1, 20);
 buffer_write(coop_out, 1, 1);
 buffer_write(coop_out, 6, coop_uid);
 buffer_write(coop_out, 6, _r);
@@ -146,6 +146,12 @@ if (instance_exists(o_player))
 buffer_write(coop_out, 1, _lamp);
 buffer_write(coop_out, 2, clamp(round(_lx), -60, 60));
 buffer_write(coop_out, 2, clamp(round(_ly), -60, 60));
+var _plan = 0;
+if (instance_exists(o_coop_act))
+{
+    _plan = o_coop_act.dg_seed;
+}
+buffer_write(coop_out, 6, _plan);
 buffer_write(coop_out, 6, _boxh);
 buffer_write(coop_out, 11, _boxo);
 buffer_write(coop_out, 11, _name);

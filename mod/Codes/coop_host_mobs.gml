@@ -306,7 +306,7 @@ if (coop_same && coop_leader)
             var _n = min(24, _total - _pos);
             buffer_seek(coop_out, 0, 0);
             buffer_write(coop_out, 1, 199);
-            buffer_write(coop_out, 1, 19);
+            buffer_write(coop_out, 1, 20);
             buffer_write(coop_out, 1, 2);
             buffer_write(coop_out, 6, coop_uid);
             buffer_write(coop_out, 6, room);

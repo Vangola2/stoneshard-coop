@@ -78,6 +78,158 @@ else
         }
     }
 }
+if (!instance_exists(o_player) || !instance_exists(o_controller))
+{
+    as_t = current_time;
+    as_due = 0;
+}
+else if ((_net.coop_state >= 2 || global.coop_guest) && is_real(global.playerGridX) && global.playerGridX != -4)
+{
+    var _linked = (_net.coop_state >= 2 && current_time - _net.coop_last_seen < 5000 && _net.ghost_max > 0);
+    if (as_due == 0)
+    {
+        var _since = current_time - as_t;
+        var _every = 180000;
+        if (_linked && !_net.coop_leader)
+        {
+            _every = 240000;
+        }
+        if (_since > _every || (f_age == 300 && _since > 90000 && (!_linked || _net.coop_leader)))
+        {
+            as_due = current_time;
+        }
+    }
+    if (as_due > 0 && f_age > 200)
+    {
+        var _calm = (o_player.HP > 0 && !dn_on && !lost_lock && o_player.in_battle <= 0 && !_net.coop_joint && dg_bad == 0 && dg_wipe == "");
+        if (instance_exists(o_dialogue) || instance_exists(o_sleepController) || instance_exists(o_smoothRoomChanger) || instance_exists(o_globalmap) || instance_exists(o_loading))
+        {
+            _calm = 0;
+        }
+        if (instance_exists(o_container) || instance_exists(o_trade_inventory) || instance_exists(o_reward_container) || instance_exists(o_wormhole_mark) || scr_is_cutscene())
+        {
+            _calm = 0;
+        }
+        if (global.inv_select || global.skill_activate)
+        {
+            _calm = 0;
+        }
+        if (_calm)
+        {
+            var _free = 0;
+            with (o_player)
+            {
+                _free = is_allow_actions();
+            }
+            if (_free)
+            {
+                with (o_player)
+                {
+                    scr_stop_player();
+                }
+                scr_smoothSaveAuto();
+                if (instance_exists(o_smoothRoomChanger))
+                {
+                    as_due = 0;
+                    as_t = current_time;
+                    as_n += 1;
+                    lg_text = "autosave " + string(as_n);
+                    event_user(8);
+                    if (_linked && _net.coop_leader)
+                    {
+                        ds_list_add(_net.ev_q, "24|0|0|0|0|0|");
+                    }
+                }
+            }
+        }
+    }
+}
+dg_tick -= 1;
+if (dg_tick <= 0)
+{
+    dg_tick = 12;
+    dg_seed = 0;
+    if (instance_exists(o_player) && instance_exists(o_controller) && instance_exists(o_dungeon_controller) && !instance_exists(o_smoothRoomChanger))
+    {
+        if (is_real(global.floor_counter) && is_real(global.playerGridX))
+        {
+            if (global.floor_counter > 0 && global.playerGridX != -4 && variable_instance_exists(o_dungeon_controller.id, "floorSeed"))
+            {
+                dg_seed = o_dungeon_controller.floorSeed;
+            }
+        }
+    }
+    if (dg_seed == 0)
+    {
+        dg_told = "";
+        dg_bad = 0;
+    }
+    else if (global.coop_guest && !_net.coop_leader && _net.coop_state >= 2 && current_time - _net.coop_last_seen < 3000)
+    {
+        var _me = string(global.playerGridX) + "|" + string(global.playerGridY) + "|" + string(global.floor_counter) + "|" + string(dg_seed) + "|0|";
+        if (dg_told != _me)
+        {
+            dg_told = _me;
+            dg_bad = 0;
+            ds_list_add(_net.ev_q, "23|" + _me);
+        }
+        var _theirs = _net.ghost_seed;
+        if (_net.coop_same && _theirs != 0 && _theirs != dg_seed && _net.ghost_floor == global.floor_counter)
+        {
+            var _got = 0;
+            var _str = scr_globaltile_dungeon_get("DungeonSeed");
+            var _gmap = scr_globaltile_dungeon_get("saveGraphMap");
+            if (is_string(_str) && is_real(_gmap))
+            {
+                var _part = "";
+                var _rest = _str + "<";
+                for (var _s = 0; _s < global.floor_counter; _s++)
+                {
+                    var _cut = string_pos("<", _rest);
+                    _part = string_copy(_rest, 1, _cut - 1);
+                    _rest = string_delete(_rest, 1, _cut);
+                }
+                if (_part == string(_theirs) && _gmap >= 0 && ds_exists(_gmap, 1))
+                {
+                    var _fl = ds_map_find_value(_gmap, "Floor" + string(global.floor_counter));
+                    if (!is_undefined(_fl))
+                    {
+                        _got = (ds_map_size(_fl) > 0);
+                    }
+                }
+            }
+            dg_bad += 1;
+            _net.coop_dbg = "my floor differs from the host's, waiting for his plan " + string(dg_bad);
+            if (_got && dg_bad >= 4 && o_player.HP > 0 && !dn_on && !instance_exists(o_dialogue) && !instance_exists(o_sleepController) && current_time - dg_last > 15000)
+            {
+                dg_last = current_time;
+                dg_bad = 0;
+                lg_text = "floor rebuilt: my seed " + string(dg_seed) + ", host seed " + string(_theirs);
+                event_user(8);
+                var _say = "The floor did not match the host's one, rebuilding it";
+                if (global.language == 1)
+                {
+                    _say = "Этаж не совпал с этажом хоста, перестраиваю";
+                }
+                scr_actionsLogUpdate(_say);
+                dg_wipe = scr_locationGenerateTag() + "|" + scr_locationRoomGenerateTag();
+                jn_fix = 1;
+                with (o_player)
+                {
+                    scr_stop_player();
+                }
+                scr_atr_set_simple("localX", floor(_net.ghost_tx / 26) * 26 + 13);
+                scr_atr_set_simple("localY", floor(_net.ghost_ty / 26) * 26 + 13);
+                scr_smoothRoomChange(room, [4], -1, 1);
+                global.position_tag = "NA";
+            }
+        }
+        else
+        {
+            dg_bad = 0;
+        }
+    }
+}
 if (rm_uid != _net.ghost_uid)
 {
     rm_uid = _net.ghost_uid;

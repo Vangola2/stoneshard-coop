@@ -136,7 +136,23 @@ if (keyboard_check_pressed(34) && instance_exists(o_player) && !instance_exists(
 
 if (keyboard_check_pressed(46) && !o_coop_act.lost)
 {
-    coop_nowait = !coop_nowait;
+    if (!coop_leader && coop_joint && current_time - coop_last_seen < 5000)
+    {
+        coop_nowait = 0;
+        if (instance_exists(o_player))
+        {
+            var _no = "In battle only the host can skip waiting: the enemies move on his turns";
+            if (global.language == 1)
+            {
+                _no = "В бою не ждать может только хост: враги ходят на его ходах";
+            }
+            scr_actionsLogUpdate(_no);
+        }
+    }
+    else
+    {
+        coop_nowait = !coop_nowait;
+    }
 }
 
 if (coop_state != 2 && coop_state != 3)
@@ -226,7 +242,7 @@ if (coop_state == 2)
             var _fn = min(800, _fl - fq_pos * 800);
             buffer_seek(fr_out, 0, 0);
             buffer_write(fr_out, 1, 199);
-            buffer_write(fr_out, 1, 19);
+            buffer_write(fr_out, 1, 20);
             buffer_write(fr_out, 1, 15);
             buffer_write(fr_out, 6, coop_uid);
             buffer_write(fr_out, 11, ds_list_find_value(fq_tag, 0));
@@ -323,9 +339,9 @@ if (current_time - coop_last_seen > 5000)
     else
     {
         coop_msg = "Friend is in the lobby, connecting " + string(floor((current_time - st_since) / 1000)) + " s (packets " + string(st_raw) + "). End - leave";
-        if (st_ver != 0 && st_ver != 19)
+        if (st_ver != 0 && st_ver != 20)
         {
-            coop_msg = "DIFFERENT MOD VERSIONS (friend " + string(st_ver) + ", you 19). Install the same coop.win";
+            coop_msg = "DIFFERENT MOD VERSIONS (friend " + string(st_ver) + ", you 20). Install the same coop.win";
         }
     }
 }

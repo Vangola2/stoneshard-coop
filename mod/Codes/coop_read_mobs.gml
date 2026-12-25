@@ -142,6 +142,11 @@ for (var i = 0; i < _n; i++)
                     roomEntityIsLoaded = 1;
                     skip_turn = 0;
                     can_drop_loot = 0;
+                    if (loot_corpse > 0)
+                    {
+                        coop_ct = corpse_type;
+                        corpse_type = -4;
+                    }
                     max_hp = _mhp;
                     HP = _hp;
                     scr_enemy_registration();

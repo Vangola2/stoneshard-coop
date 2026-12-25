@@ -77,7 +77,7 @@ if (coop_state == 2)
 }
 
 coop_wait = 0;
-if (coop_joint && !coop_nowait)
+if (coop_joint && !(coop_nowait && (coop_leader || current_time - coop_last_seen > 5000)))
 {
     if (ghost_taken < 0)
     {

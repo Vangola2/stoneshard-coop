@@ -7,7 +7,7 @@ draw_set_font(f_consolas);
 draw_set_halign(0);
 draw_set_valign(0);
 draw_set_alpha(1);
-var _t = "CO-OP 0.29: " + coop_msg;
+var _t = "CO-OP 0.29.2: " + coop_msg;
 if (instance_exists(o_player))
 {
     _t += "  PageDown - hide, Enter - chat";
@@ -27,7 +27,11 @@ if (coop_state == 3 || (coop_state == 2 && coop_has_peer))
             _t += "\nBATTLE  my turns " + string(coop_taken) + " / friend " + string(ghost_taken);
             if (coop_wait)
             {
-                _t += "  - FRIEND'S MOVE (Delete - don't wait)";
+                _t += "  - FRIEND'S MOVE";
+                if (coop_leader)
+                {
+                    _t += " (Delete - don't wait)";
+                }
             }
             else
             {

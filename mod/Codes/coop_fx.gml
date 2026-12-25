@@ -131,7 +131,7 @@ if (ds_list_size(ev_q) > 0 && ev_wait <= 0 && current_time - coop_last_seen < 50
     var _cnt = min(20, ds_list_size(ev_q));
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 19);
+    buffer_write(coop_out, 1, 20);
     buffer_write(coop_out, 1, 12);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 6, ev_first);
@@ -165,11 +165,27 @@ if (coop_leader && w_shared && instance_exists(o_player) && ghost_room >= 0 && g
         mir_buf = -1;
         mir_tick = max(4, ceil(mir_size / 300));
     }
+    if (instance_exists(o_controller))
+    {
+        var _pk = string(real(o_controller.id)) + "_" + string(global.playerGridX) + "_" + string(global.playerGridY) + "_" + string(global.floor_counter);
+        if (_pk != pr_key && !instance_exists(o_smoothRoomChanger))
+        {
+            pr_key = _pk;
+            pr_left = 1;
+            mir_tick = 0;
+        }
+    }
     mir_tick -= 1;
     if (mir_buf < 0 && mir_tick <= 0)
     {
         mir_tick = 4;
-        event_perform(2, 11);
+        for (var _ms = 0; _ms < 3; _ms++)
+        {
+            if (mir_buf < 0)
+            {
+                event_perform(2, 11);
+            }
+        }
     }
     mir_wait -= 1;
     if (mir_buf >= 0 && mir_wait <= 0)
@@ -177,7 +193,7 @@ if (coop_leader && w_shared && instance_exists(o_player) && ghost_room >= 0 && g
         mir_wait = 60 + ceil(mir_size / 300);
         buffer_seek(coop_out, 0, 0);
         buffer_write(coop_out, 1, 199);
-        buffer_write(coop_out, 1, 19);
+        buffer_write(coop_out, 1, 20);
         buffer_write(coop_out, 1, 13);
         buffer_write(coop_out, 6, coop_uid);
         buffer_write(coop_out, 6, mir_id);

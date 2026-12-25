@@ -179,6 +179,33 @@ if (_key == "#W")
 }
 if (string_char_at(_key, 1) != "#")
 {
+    var _have = ds_map_find_value(global.globalmapLocationsDataMap, _key);
+    if (!is_undefined(_have) && is_real(_have) && ds_map_is_map(_map, "dungeon"))
+    {
+        if (ds_map_is_map(_have, "dungeon"))
+        {
+            var _dm = ds_map_find_value(_have, "dungeon");
+            var _dn = ds_map_find_value(_map, "dungeon");
+            var _full = 0;
+            if (ds_map_is_map(_dn, "saveGraphMap"))
+            {
+                _full = (ds_map_size(ds_map_find_value(_dn, "saveGraphMap")) > 0);
+            }
+            if (!_full && ds_map_is_map(_dm, "saveGraphMap"))
+            {
+                var _gm = ds_map_find_value(_dm, "saveGraphMap");
+                if (ds_map_size(_gm) > 0)
+                {
+                    if (ds_map_exists(_dn, "saveGraphMap"))
+                    {
+                        ds_map_delete(_dn, "saveGraphMap");
+                    }
+                    ds_map_add_map(_dn, "saveGraphMap", json_decode(json_encode(_gm)));
+                    ds_map_set(_dn, "DungeonSeed", ds_map_find_value(_dm, "DungeonSeed"));
+                }
+            }
+        }
+    }
     if (ds_map_exists(global.globalmapLocationsDataMap, _key))
     {
         ds_map_delete(global.globalmapLocationsDataMap, _key);

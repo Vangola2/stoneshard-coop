@@ -26,7 +26,7 @@ for (var _c = 0; _c < 24; _c++)
         var _len = min(800, w_out_size - _off);
         buffer_seek(coop_out, 0, 0);
         buffer_write(coop_out, 1, 199);
-        buffer_write(coop_out, 1, 19);
+        buffer_write(coop_out, 1, 20);
         buffer_write(coop_out, 1, 9);
         buffer_write(coop_out, 6, coop_uid);
         buffer_write(coop_out, 6, w_out_id);

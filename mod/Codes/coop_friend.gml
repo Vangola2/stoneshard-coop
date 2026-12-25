@@ -213,6 +213,7 @@ if (_f.xx != _f.coop_px || _f.yy != _f.coop_py)
 _f.coop_px = _px;
 _f.coop_py = _py;
 f_last = _f.HP;
+_f.Stun_Immunity = 0;
 _f.last_attacker = -4;
 _f.x = _px;
 _f.y = _py;

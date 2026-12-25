@@ -14,6 +14,58 @@ if (_code == "15" || _code == "16" || _code == "18" || _code == "19")
     }
     exit;
 }
+if (_code == "24")
+{
+    if (as_due == 0 && instance_exists(o_player) && current_time - as_t > 20000)
+    {
+        as_due = current_time;
+    }
+    exit;
+}
+if (_code == "23")
+{
+    if (_net.coop_leader && instance_exists(o_player) && global.playerGridX != -4)
+    {
+        var _dx = real(ev_p[1]);
+        var _dy = real(ev_p[2]);
+        var _df = real(ev_p[3]);
+        var _old = scr_globaltile_dungeon_get("DungeonSeed", _dx, _dy);
+        if (_df > 0 && _df < 12 && is_string(_old))
+        {
+            var _rest = _old + "<";
+            var _new = "";
+            var _set = 0;
+            var _n = 0;
+            while (string_length(_rest) > 0 || _n < _df)
+            {
+                var _val = "-4";
+                if (string_length(_rest) > 0)
+                {
+                    var _cut = string_pos("<", _rest);
+                    _val = string_copy(_rest, 1, _cut - 1);
+                    _rest = string_delete(_rest, 1, _cut);
+                }
+                _n += 1;
+                if (_n == _df && (_val == "-4" || _val == ""))
+                {
+                    _val = ev_p[4];
+                    _set = 1;
+                }
+                if (_n > 1)
+                {
+                    _new += "<";
+                }
+                _new += _val;
+            }
+            if (_set)
+            {
+                scr_globaltile_dungeon_set("DungeonSeed", _new, _dx, _dy);
+                _net.coop_dbg = "friend entered floor " + string(_df) + " first, I will use his plan";
+            }
+        }
+    }
+    exit;
+}
 if (_code == "21" || _code == "22")
 {
     if (ds_list_size(mp_in) < 3000)

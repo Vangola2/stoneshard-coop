@@ -1,5 +1,5 @@
 buffer_seek(coop_in, 0, 0);
-if (buffer_read(coop_in, 1) == 199 && buffer_read(coop_in, 1) == 19)
+if (buffer_read(coop_in, 1) == 199 && buffer_read(coop_in, 1) == 20)
 {
     var _type = buffer_read(coop_in, 1);
     var _uid = buffer_read(coop_in, 6);
@@ -167,6 +167,7 @@ if (buffer_read(coop_in, 1) == 199 && buffer_read(coop_in, 1) == 19)
         ghost_lamp = buffer_read(coop_in, 1);
         ghost_lampx = buffer_read(coop_in, 2);
         ghost_lampy = buffer_read(coop_in, 2);
+        ghost_seed = buffer_read(coop_in, 6);
         var _bh = buffer_read(coop_in, 6);
         var _bo = buffer_read(coop_in, 11);
         if (instance_exists(o_coop_box))

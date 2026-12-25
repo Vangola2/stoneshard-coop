@@ -129,7 +129,7 @@ if (coop_leader)
         var _gn = min(60, ds_map_size(l_gone));
         buffer_seek(coop_out, 0, 0);
         buffer_write(coop_out, 1, 199);
-        buffer_write(coop_out, 1, 19);
+        buffer_write(coop_out, 1, 20);
         buffer_write(coop_out, 1, 4);
         buffer_write(coop_out, 6, coop_uid);
         buffer_write(coop_out, 6, room);
@@ -184,7 +184,7 @@ if (_nw + _nt > 0)
 {
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 19);
+    buffer_write(coop_out, 1, 20);
     buffer_write(coop_out, 1, 5);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 6, room);
@@ -224,7 +224,7 @@ while (!is_undefined(_k3))
             {
                 buffer_seek(coop_out, 0, 0);
                 buffer_write(coop_out, 1, 199);
-                buffer_write(coop_out, 1, 19);
+                buffer_write(coop_out, 1, 20);
                 buffer_write(coop_out, 1, 7);
                 buffer_write(coop_out, 6, coop_uid);
                 buffer_write(coop_out, 6, room);

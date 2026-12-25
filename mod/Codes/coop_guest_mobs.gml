@@ -12,6 +12,10 @@ if (!_on)
                 if (instance_exists(_q))
                 {
                     _q.can_drop_loot = 1;
+                if (variable_instance_exists(_q, "coop_ct"))
+                {
+                    _q.corpse_type = _q.coop_ct;
+                }
                     if (ds_list_find_index(o_player.enemylist, _q) < 0)
                     {
                         ds_list_add(o_player.enemylist, _q);
@@ -187,7 +191,7 @@ if (m_tick <= 0)
     var _count = 0;
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 19);
+    buffer_write(coop_out, 1, 20);
     buffer_write(coop_out, 1, 3);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 6, room);

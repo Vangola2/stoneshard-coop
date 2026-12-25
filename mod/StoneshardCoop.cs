@@ -9,7 +9,7 @@ namespace StoneshardCoop
         public override string Author => "Bohdan";
         public override string Name => "StoneshardCoop";
         public override string Description => "Co-op test, stage 4: shared world, enemies fight both players.";
-        public override string Version => "0.29.0.0";
+        public override string Version => "0.29.2.0";
         public override string TargetVersion => "0.9.4.25";
 
         public override void PatchMod()
@@ -57,6 +57,7 @@ namespace StoneshardCoop
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_visread.gml"), EventType.Other, 23);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_visstep.gml"), EventType.Other, 24);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_share.gml"), EventType.Other, 25);
+            Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_floor.gml"), EventType.Other, 5);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_draw.gml"), EventType.Draw, 0);
             Msl.AddNewEvent(net, ModFiles.GetCode("coop_create.gml"), EventType.Create, 0);
             Msl.AddNewEvent(net, ModFiles.GetCode("coop_step.gml"), EventType.Step, 0);
@@ -133,6 +134,10 @@ namespace StoneshardCoop
             Msl.LoadGML("gml_Object_c_broken_Destroy_0")
                 .MatchFrom("event_inherited()")
                 .InsertAbove("with (o_coop_act)\n{\n    br_obj = other.object_index;\n    br_x = other.x;\n    br_y = other.y;\n    br_echo = variable_instance_exists(other.id, \"coop_b\");\n    event_user(1);\n}")
+                .Save();
+            Msl.LoadGML("gml_Object_o_wormhole_mark_Alarm_3")
+                .MatchFrom("var _is_damage = ")
+                .InsertAbove("if (tile_instance == -4)\n{\n    var _rock = -4;\n    with (o_coop_fx)\n    {\n        if (kind == 1 && floor(x / 26) == floor(_x / 26) && floor(y / 26) == floor(_y / 26))\n            _rock = id;\n    }\n    if (_rock != -4)\n        tile_instance = _rock;\n}")
                 .Save();
             Msl.LoadGML("gml_Object_o_trap_Other_17")
                 .MatchFrom("instance_is(targ")

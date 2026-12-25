@@ -308,7 +308,7 @@ vs_seq += 1;
 var _out = _net.coop_out;
 buffer_seek(_out, 0, 0);
 buffer_write(_out, 1, 199);
-buffer_write(_out, 1, 19);
+buffer_write(_out, 1, 20);
 buffer_write(_out, 1, 17);
 buffer_write(_out, 6, _net.coop_uid);
 buffer_write(_out, 6, vs_seq);
