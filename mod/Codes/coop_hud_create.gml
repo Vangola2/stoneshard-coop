@@ -18,3 +18,5 @@ for (var _z = 1; _z < string_length(_pairs); _z += 2)
 }
 chat_show = "";
 global.coop_mute = 0;
+
+rs_cmd = "";

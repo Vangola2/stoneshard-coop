@@ -115,6 +115,19 @@ if (instance_exists(o_coop_act))
 
 if (instance_exists(o_player))
 {
+    var _bag = ds_list_find_index(o_player.lock_items, id);
+    if (coop_wait && _bag < 0)
+    {
+        ds_list_add(o_player.lock_items, id);
+        with (o_gui_context)
+        {
+            instance_destroy();
+        }
+    }
+    if (!coop_wait && _bag >= 0)
+    {
+        ds_list_delete(o_player.lock_items, _bag);
+    }
     if (coop_wait)
     {
         scr_stop_player();

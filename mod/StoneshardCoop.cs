@@ -9,7 +9,7 @@ namespace StoneshardCoop
         public override string Author => "Bohdan";
         public override string Name => "StoneshardCoop";
         public override string Description => "Co-op test, stage 4: shared world, enemies fight both players.";
-        public override string Version => "0.29.3.0";
+        public override string Version => "0.30.0.0";
         public override string TargetVersion => "0.9.4.25";
 
         public override void PatchMod()
@@ -37,6 +37,7 @@ namespace StoneshardCoop
             Msl.AddNewEvent(hud, ModFiles.GetCode("coop_hud_chat.gml"), EventType.Step, 1);
             Msl.AddNewEvent(hud, ModFiles.GetCode("coop_hud_gray.gml"), EventType.Step, 2);
             Msl.AddNewEvent(hud, ModFiles.GetCode("coop_hud_log.gml"), EventType.Other, 10);
+            Msl.AddNewEvent(hud, ModFiles.GetCode("coop_hud_reset.gml"), EventType.Other, 11);
             Msl.AddNewEvent(hud, ModFiles.GetCode("coop_hud_draw.gml"), EventType.Draw, 0);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_create.gml"), EventType.Create, 0);
             Msl.AddNewEvent(act, ModFiles.GetCode("coop_act_begin.gml"), EventType.Step, 1);

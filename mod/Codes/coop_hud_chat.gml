@@ -27,7 +27,11 @@ if (chat_on)
         _say = string_replace_all(_say, "$", "S");
         _say = string_replace_all(_say, "\n", " ");
         _say = string_replace_all(_say, "\r", "");
-        if (_can && string_length(string_replace_all(_say, " ", "")) > 0)
+        if (_can && string_char_at(_say, 1) == "/")
+        {
+            rs_cmd = _say;
+        }
+        else if (_can && string_length(string_replace_all(_say, " ", "")) > 0)
         {
             ds_list_add(_net.ev_q, "12|" + _say + "|0|0|0|0|");
             var _who = me_name;
@@ -74,4 +78,8 @@ else
         global.consoleEnabled = 1;
         keyboard_clear(13);
     }
+}
+if (rs_cmd != "" && !chat_on)
+{
+    event_user(1);
 }

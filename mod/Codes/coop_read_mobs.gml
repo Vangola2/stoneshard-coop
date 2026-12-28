@@ -257,6 +257,36 @@ for (var i = 0; i < _n; i++)
                         }
                     }
                     _p.state = _st;
+                    if (_st == "flee" && !_calm)
+                    {
+                        var _flag = 0;
+                        with (o_unit_state_indicator_flee)
+                        {
+                            if (owner == _p)
+                            {
+                                _flag = 1;
+                            }
+                        }
+                        if (!_flag)
+                        {
+                            scr_stateIndicatorDestroy(_p);
+                            var _game = 0;
+                            if (is_array(_p.flee_array))
+                            {
+                                for (var _fa = 0; _fa < array_length(_p.flee_array); _fa++)
+                                {
+                                    if (_p.flee_array[_fa] == "Player")
+                                    {
+                                        _game = 1;
+                                    }
+                                }
+                            }
+                            with (scr_stateIndicatorCreate(o_unit_state_indicator_flee, _p))
+                            {
+                                is_prey_animal = _game;
+                            }
+                        }
+                    }
                     if (_p.xx == _x && _p.yy == _y)
                     {
                         _p.coop_hold = 0;
