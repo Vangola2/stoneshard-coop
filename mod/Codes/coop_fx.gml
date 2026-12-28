@@ -175,6 +175,41 @@ if (coop_leader && w_shared && instance_exists(o_player) && ghost_room >= 0 && g
             mir_tick = 0;
         }
     }
+    pr_ct -= 1;
+    if (pr_ct <= 0 && instance_exists(o_time_controller))
+    {
+        pr_ct = 30;
+        var _sum = "";
+        var _ci = scr_globaltile_dungeon_get("contract_map");
+        if (is_real(_ci))
+        {
+            if (_ci >= 0)
+            {
+                var _cm = scr_contract_get_map(_ci);
+                if (!is_undefined(_cm))
+                {
+                    var _tl = ds_map_find_value(_cm, "Targets");
+                    if (!is_undefined(_tl))
+                    {
+                        _sum = string(_ci) + ":";
+                        for (var _ti = 0; _ti < ds_list_size(_tl); _ti++)
+                        {
+                            var _tk = ds_list_find_value(_tl, _ti);
+                            for (var _tj = 0; _tj + 1 < ds_list_size(_tk); _tj += 6)
+                            {
+                                _sum += string(ds_list_find_value(_tk, _tj + 1)) + ",";
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (_sum != pr_sum)
+        {
+            pr_sum = _sum;
+            pr_con = (_sum != "");
+        }
+    }
     mir_tick -= 1;
     if (mir_buf < 0 && mir_tick <= 0)
     {

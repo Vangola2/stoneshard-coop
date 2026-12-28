@@ -230,3 +230,6 @@ ghost_lampy = 0;
 ghost_seed = 0;
 pr_key = "";
 pr_left = 0;
+pr_con = 0;
+pr_sum = "";
+pr_ct = 0;

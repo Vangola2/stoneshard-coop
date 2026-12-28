@@ -55,6 +55,11 @@ if (pr_left > 0)
         _key = _spot;
     }
 }
+else if (pr_con)
+{
+    pr_con = 0;
+    _key = "#C";
+}
 var _js = "";
 var _hs = "";
 if (_key == "#W")

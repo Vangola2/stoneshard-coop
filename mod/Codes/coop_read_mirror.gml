@@ -86,6 +86,22 @@ if (_key == "#C")
         ds_map_add_map(global.saveDataMap, "contractsDataMap", _map);
         global.contractsDatabaseList = ds_map_find_value(_map, "contractsDatabaseList");
         global.contractsDataList = ds_map_find_value(_map, "contractsDataList");
+        with (o_time_controller)
+        {
+            contract_list = global.contractsDataList;
+        }
+        var _ct = ds_map_find_value(global.journalDataMap, "diaryTask");
+        if (is_real(_ct) && instance_exists(o_time_controller) && instance_exists(o_diary))
+        {
+            if (_ct >= 0 && !ds_map_find_value(global.journalDataMap, "diaryQuest"))
+            {
+                var _cn = scr_contract_get_map(_ct);
+                if (!is_undefined(_cn))
+                {
+                    scr_journalDiaryUpdate(_cn, 0, 0, 1, 0);
+                }
+            }
+        }
     }
 }
 if (_key == "#J")
@@ -180,6 +196,70 @@ if (_key == "#W")
 if (string_char_at(_key, 1) != "#")
 {
     var _have = ds_map_find_value(global.globalmapLocationsDataMap, _key);
+    if (!is_undefined(_have) && is_real(_have) && ds_map_is_map(_map, "npc_data"))
+    {
+        if (ds_map_is_map(_have, "npc_data"))
+        {
+            var _na = ds_map_find_value(_have, "npc_data");
+            var _nb = ds_map_find_value(_map, "npc_data");
+            var _fresh = 0;
+            if (ds_map_is_map(_have, "economic_data") && ds_map_is_map(_map, "economic_data"))
+            {
+                var _ta = ds_map_find_value(ds_map_find_value(_have, "economic_data"), "Settlement_Restock_Timestamp");
+                var _tb = ds_map_find_value(ds_map_find_value(_map, "economic_data"), "Settlement_Restock_Timestamp");
+                if (is_real(_ta) && is_real(_tb))
+                {
+                    if (_tb - _ta > 120)
+                    {
+                        _fresh = 1;
+                    }
+                    else if (_ta > _tb)
+                    {
+                        ds_map_set(ds_map_find_value(_map, "economic_data"), "Settlement_Restock_Timestamp", _ta);
+                    }
+                }
+            }
+            var _nk = ds_map_keys_to_array(_na);
+            for (var _nq = 0; _nq < array_length(_nk); _nq++)
+            {
+                var _nm2 = _nk[_nq];
+                if (ds_map_is_map(_na, _nm2))
+                {
+                    var _mine = json_decode(json_encode(ds_map_find_value(_na, _nm2)));
+                    if (!ds_map_is_map(_nb, _nm2))
+                    {
+                        ds_map_add_map(_nb, _nm2, _mine);
+                    }
+                    else if (ds_map_is_list(_mine, "trade_list"))
+                    {
+                        var _his = ds_map_find_value(_nb, _nm2);
+                        var _own = "is_restock,is_restock_gold,item_slots_count,restock_timestamp,gold_restock_timestamp,is_settlement_restock,";
+                        while (string_length(_own) > 0)
+                        {
+                            var _oc = string_pos(",", _own);
+                            var _of = string_copy(_own, 1, _oc - 1);
+                            _own = string_delete(_own, 1, _oc);
+                            if (ds_map_exists(_mine, _of))
+                            {
+                                ds_map_set(_his, _of, ds_map_find_value(_mine, _of));
+                            }
+                        }
+                        if (_fresh)
+                        {
+                            ds_map_set(_his, "is_settlement_restock", 1);
+                        }
+                        ds_map_delete(_his, "trade_list");
+                        ds_map_add_list(_his, "trade_list", ds_map_find_value(_mine, "trade_list"));
+                        if (ds_map_is_list(_mine, "singular_stock"))
+                        {
+                            ds_map_delete(_his, "singular_stock");
+                            ds_map_add_list(_his, "singular_stock", ds_map_find_value(_mine, "singular_stock"));
+                        }
+                    }
+                }
+            }
+        }
+    }
     if (!is_undefined(_have) && is_real(_have) && ds_map_is_map(_map, "dungeon"))
     {
         if (ds_map_is_map(_have, "dungeon"))

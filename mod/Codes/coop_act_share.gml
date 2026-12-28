@@ -144,6 +144,74 @@ else if ((_net.coop_state >= 2 || global.coop_guest) && is_real(global.playerGri
         }
     }
 }
+if (global.coop_guest && !_net.coop_leader && instance_exists(o_player) && f_age > 40 && (f_age mod 30) == 0 && !instance_exists(o_smoothRoomChanger))
+{
+    var _shop = instance_exists(o_trade_inventory);
+    var _healed = "";
+    with (o_NPC)
+    {
+        if (id_name != "" && !is_simple && village_xy[0] != 0)
+        {
+            var _all = scr_globaltile_get("npc_data", village_xy[0], village_xy[1]);
+            var _goods = ds_list_size(selling_loot_category) + ds_list_size(selling_loot_object);
+            if (is_real(_all) && _goods > 0)
+            {
+                if (_all >= 0)
+                {
+                    var _rec = ds_map_find_value(_all, id_name);
+                    if (is_undefined(_rec))
+                    {
+                        _rec = ds_map_create();
+                        var _stamp = scr_timeGetTimestamp();
+                        ds_map_add(_rec, "name_index", name_index);
+                        ds_map_add(_rec, "sprite_name", sprite_get_name(idle_spr));
+                        ds_map_add_list(_rec, "trade_list", ds_list_create());
+                        ds_map_add_list(_rec, "singular_stock", ds_list_create());
+                        ds_map_add(_rec, "current_floor", myfloor);
+                        ds_map_add(_rec, "next_floor", myfloor);
+                        ds_map_add(_rec, "transfer_delay", 7);
+                        ds_map_add(_rec, "current_time", 0);
+                        ds_map_add(_rec, "current_day", currentDay);
+                        ds_map_add(_rec, "is_quest", 0);
+                        ds_map_add(_rec, "bonus_selling_price", 0);
+                        ds_map_add(_rec, "bonus_buying_price", 0);
+                        ds_map_add(_rec, "state", state);
+                        ds_map_add(_rec, "is_restock", !_shop);
+                        ds_map_add(_rec, "restock_timestamp", _stamp);
+                        ds_map_add(_rec, "gold_restock_timestamp", _stamp);
+                        ds_map_add_map(_all, id_name, _rec);
+                        _healed += id_name + " (no record) ";
+                    }
+                    else if (!_shop)
+                    {
+                        var _stock = ds_map_find_value(_rec, "trade_list");
+                        var _due = ds_map_find_value(_rec, "is_restock");
+                        if (is_undefined(_due))
+                        {
+                            _due = 0;
+                        }
+                        if (is_undefined(_stock))
+                        {
+                            ds_map_add_list(_rec, "trade_list", ds_list_create());
+                            ds_map_set(_rec, "is_restock", 1);
+                            _healed += id_name + " (no list) ";
+                        }
+                        else if (!_due && ds_list_size(_stock) == 0)
+                        {
+                            ds_map_set(_rec, "is_restock", 1);
+                            _healed += id_name + " (empty) ";
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (_healed != "")
+    {
+        lg_text = "traders repaired: " + _healed;
+        event_user(8);
+    }
+}
 dg_tick -= 1;
 if (dg_tick <= 0)
 {
