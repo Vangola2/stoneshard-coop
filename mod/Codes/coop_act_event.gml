@@ -1,6 +1,6 @@
 var _net = o_coop_net.id;
 var _code = ev_p[0];
-if (_code == "15" || _code == "16" || _code == "18" || _code == "19")
+if (_code == "15" || _code == "16" || _code == "18" || _code == "19" || _code == "25")
 {
     if (ds_list_size(todo) > 2000)
     {
@@ -99,6 +99,59 @@ if (_code == "17")
 }
 if (!_net.coop_same)
 {
+    exit;
+}
+if (_code == "26")
+{
+    var _bx = real(ev_p[1]);
+    var _by = real(ev_p[2]);
+    var _many = 0;
+    with (o_burning_decails)
+    {
+        if (point_distance(x, y, _bx, _by) < 9)
+        {
+            _many += 1;
+        }
+    }
+    if (_many < 3)
+    {
+        var _burn = instance_create_depth(_bx, _by, 0, o_burning_decails);
+        if (instance_exists(_burn))
+        {
+            _burn.coop_t = 1;
+        }
+    }
+    exit;
+}
+if (_code == "27")
+{
+    var _tk = asset_get_index(ev_p[1]);
+    var _tc = real(ev_p[2]);
+    if (object_exists(_tk))
+    {
+        with (_tk)
+        {
+            if (object_index == _tk && floor(x / 26) * 10000 + floor(y / 26) == _tc)
+            {
+                var _ta = ds_list_find_index(_net.tl_id, id);
+                if (_ta >= 0)
+                {
+                    ds_list_delete(_net.tl_id, _ta);
+                    ds_list_delete(_net.tl_d, _ta);
+                    ds_list_delete(_net.tl_n, _ta);
+                }
+                if (animation_destroy)
+                {
+                    duration = 0;
+                    is_execute = true;
+                }
+                else
+                {
+                    instance_destroy();
+                }
+            }
+        }
+    }
     exit;
 }
 if (_code == "20")

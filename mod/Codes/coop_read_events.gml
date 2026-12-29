@@ -78,6 +78,10 @@ for (var _i = 0; _i < _num; _i++)
                         instance_create_depth(_tx, _ty, 0, o_smoke_everyturn_event_controller);
                     }
                     var _tile = instance_create_depth(_tx, _ty, 0, _obj);
+                    with (o_burning_decails)
+                    {
+                        coop_t = 1;
+                    }
                     if (instance_exists(_tile))
                     {
                         _tile.coop_t = 1;

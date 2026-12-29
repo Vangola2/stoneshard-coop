@@ -1,3 +1,4 @@
+var _net = o_coop_net.id;
 var _keep = ds_list_create();
 for (var _i = 0; _i < ds_list_size(todo); _i++)
 {
@@ -58,6 +59,48 @@ for (var _i = 0; _i < ds_list_size(todo); _i++)
                 _hit.last_attacker = -4;
                 _hit.can_broke = 1;
                 _hit.HP = 0;
+            }
+        }
+        if (object_exists(_obj) && _p[0] == "25")
+        {
+            var _grave = -4;
+            with (_obj)
+            {
+                if (object_index == _obj && point_distance(x, y, _x, _y) < 6)
+                {
+                    _grave = id;
+                }
+            }
+            if (_grave != -4)
+            {
+                with (_grave)
+                {
+                    coop_b = 1;
+                    event_user(2);
+                }
+                _net.coop_dbg = "friend dug up a grave";
+            }
+            else
+            {
+                if (instance_exists(o_cullingController))
+                {
+                    var _gl = o_cullingController.deactivatedInstancesList;
+                    for (var _g = 0; _g < ds_list_size(_gl); _g++)
+                    {
+                        var _gin = ds_list_find_value(_gl, _g);
+                        if (_gin.object_index == _obj)
+                        {
+                            if (point_distance(_gin.x, _gin.y, _x, _y) < 6)
+                            {
+                                _grave = _gin;
+                            }
+                        }
+                    }
+                }
+                if (_grave != -4)
+                {
+                    ds_list_add(_keep, _p[0] + "|" + _p[1] + "|" + _p[2] + "|" + _p[3] + "|" + _p[4] + "|" + _p[5] + "|");
+                }
             }
         }
         if (object_exists(_obj) && _p[0] == "18")

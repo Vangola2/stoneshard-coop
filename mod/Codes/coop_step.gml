@@ -19,6 +19,10 @@ if (!instance_exists(o_coop_act))
     instance_create_depth(0, 0, 0, o_coop_act);
 }
 global.coop_guest = (w_joined && instance_exists(o_player));
+if (food_skip > 0 && instance_exists(o_player) && instance_exists(o_controller))
+{
+    food_skip -= 1;
+}
 if (global.coop_guest && !coop_leader && coop_state >= 2 && current_time - coop_last_seen < 15000)
 {
     coop_clock = 1;
@@ -242,7 +246,7 @@ if (coop_state == 2)
             var _fn = min(800, _fl - fq_pos * 800);
             buffer_seek(fr_out, 0, 0);
             buffer_write(fr_out, 1, 199);
-            buffer_write(fr_out, 1, 20);
+            buffer_write(fr_out, 1, 21);
             buffer_write(fr_out, 1, 15);
             buffer_write(fr_out, 6, coop_uid);
             buffer_write(fr_out, 11, ds_list_find_value(fq_tag, 0));
@@ -339,9 +343,9 @@ if (current_time - coop_last_seen > 5000)
     else
     {
         coop_msg = "Friend is in the lobby, connecting " + string(floor((current_time - st_since) / 1000)) + " s (packets " + string(st_raw) + "). End - leave";
-        if (st_ver != 0 && st_ver != 20)
+        if (st_ver != 0 && st_ver != 21)
         {
-            coop_msg = "DIFFERENT MOD VERSIONS (friend " + string(st_ver) + ", you 20). Install the same coop.win";
+            coop_msg = "DIFFERENT MOD VERSIONS (friend " + string(st_ver) + ", you 21). Install the same coop.win";
         }
     }
 }

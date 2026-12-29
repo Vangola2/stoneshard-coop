@@ -9,7 +9,7 @@ namespace StoneshardCoop
         public override string Author => "Bohdan";
         public override string Name => "StoneshardCoop";
         public override string Description => "Co-op test, stage 4: shared world, enemies fight both players.";
-        public override string Version => "0.30.0.0";
+        public override string Version => "0.31.0.0";
         public override string TargetVersion => "0.9.4.25";
 
         public override void PatchMod()
@@ -135,6 +135,14 @@ namespace StoneshardCoop
             Msl.LoadGML("gml_Object_c_broken_Destroy_0")
                 .MatchFrom("event_inherited()")
                 .InsertAbove("with (o_coop_act)\n{\n    br_obj = other.object_index;\n    br_x = other.x;\n    br_y = other.y;\n    br_echo = variable_instance_exists(other.id, \"coop_b\");\n    event_user(1);\n}")
+                .Save();
+            Msl.LoadGML("gml_Object_o_interactive_grave_abstract_Other_12")
+                .MatchFrom("scr_locationRoomEntityInitDataSet(")
+                .InsertAbove("with (o_coop_act)\n{\n    br_obj = other.object_index;\n    br_x = other.x;\n    br_y = other.y;\n    br_echo = variable_instance_exists(other.id, \"coop_b\");\n    br_code = \"25\";\n    event_user(1);\n}")
+                .Save();
+            Msl.LoadGML("gml_GlobalScript_scr_consum_food_change")
+                .MatchFrom("function scr_consum_food_change(\n{")
+                .InsertBelow("    if (variable_global_exists(\"coop_guest\"))\n    {\n        if (global.coop_guest && instance_exists(o_coop_net) && ds_exists(data, 1))\n        {\n            var _cnow = scr_timeGetTimestamp();\n            var _cat = ds_map_find_value(data, \"Timestamp\");\n            if (is_undefined(_cat))\n                _cat = _cnow - 60;\n            var _cgone = _cnow - _cat;\n            if (o_coop_net.food_skip > 0 || _cgone < -1440)\n            {\n                ds_map_replace(data, \"Timestamp\", _cnow);\n                return false;\n            }\n            if (_cgone < 1)\n                return false;\n        }\n    }")
                 .Save();
             Msl.LoadGML("gml_Object_o_wormhole_mark_Alarm_3")
                 .MatchFrom("var _is_damage = ")

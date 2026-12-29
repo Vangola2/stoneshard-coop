@@ -21,6 +21,7 @@ st_mark = 0;
 st_tick = 0;
 st_open = 0;
 st_tie = 0;
+st_say = 0;
 bk_ok = 0;
 bk_open = 0;
 bk_sel = 0;

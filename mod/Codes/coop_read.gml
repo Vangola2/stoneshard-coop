@@ -1,5 +1,5 @@
 buffer_seek(coop_in, 0, 0);
-if (buffer_read(coop_in, 1) == 199 && buffer_read(coop_in, 1) == 20)
+if (buffer_read(coop_in, 1) == 199 && buffer_read(coop_in, 1) == 21)
 {
     var _type = buffer_read(coop_in, 1);
     var _uid = buffer_read(coop_in, 6);

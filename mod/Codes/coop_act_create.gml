@@ -7,6 +7,7 @@ br_obj = 0;
 br_x = 0;
 br_y = 0;
 br_echo = 0;
+br_code = "15";
 todo = ds_list_create();
 todo_tick = 0;
 tr_map = ds_map_create();

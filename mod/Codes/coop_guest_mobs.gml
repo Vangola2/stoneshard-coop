@@ -191,7 +191,7 @@ if (m_tick <= 0)
     var _count = 0;
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 20);
+    buffer_write(coop_out, 1, 21);
     buffer_write(coop_out, 1, 3);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 6, room);

@@ -146,3 +146,4 @@ if (w_old >= 0)
 w_ready = 2;
 w_joined = 1;
 global.coop_guest = 1;
+food_skip = 180;

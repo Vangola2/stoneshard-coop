@@ -131,7 +131,7 @@ if (ds_list_size(ev_q) > 0 && ev_wait <= 0 && current_time - coop_last_seen < 50
     var _cnt = min(20, ds_list_size(ev_q));
     buffer_seek(coop_out, 0, 0);
     buffer_write(coop_out, 1, 199);
-    buffer_write(coop_out, 1, 20);
+    buffer_write(coop_out, 1, 21);
     buffer_write(coop_out, 1, 12);
     buffer_write(coop_out, 6, coop_uid);
     buffer_write(coop_out, 6, ev_first);
@@ -228,7 +228,7 @@ if (coop_leader && w_shared && instance_exists(o_player) && ghost_room >= 0 && g
         mir_wait = 60 + ceil(mir_size / 300);
         buffer_seek(coop_out, 0, 0);
         buffer_write(coop_out, 1, 199);
-        buffer_write(coop_out, 1, 20);
+        buffer_write(coop_out, 1, 21);
         buffer_write(coop_out, 1, 13);
         buffer_write(coop_out, 6, coop_uid);
         buffer_write(coop_out, 6, mir_id);
@@ -419,6 +419,66 @@ if (coop_same && instance_exists(o_player))
     }
     var _lead = coop_leader;
     var _back = m_rev;
+    var _tls = tl_id;
+    var _tld = tl_d;
+    var _tln = tl_n;
+    var _tkey = string(room) + "_" + string(global.playerGridX) + "_" + string(global.playerGridY) + "_" + string(global.floor_counter);
+    if (instance_exists(o_controller))
+    {
+        _tkey += "_" + string(real(o_controller.id));
+    }
+    if (_tkey != tl_key || instance_exists(o_smoothRoomChanger))
+    {
+        tl_key = _tkey;
+        ds_list_clear(_tls);
+        ds_list_clear(_tld);
+        ds_list_clear(_tln);
+    }
+    for (var _tz = ds_list_size(_tls) - 1; _tz >= 0; _tz--)
+    {
+        var _ti = ds_list_find_value(_tls, _tz);
+        var _gone = 0;
+        if (instance_exists(_ti))
+        {
+            if (_ti.duration > 0)
+            {
+                ds_list_set(_tld, _tz, _ti.duration);
+            }
+            else
+            {
+                _gone = 1;
+            }
+        }
+        else
+        {
+            _gone = 1;
+            if (instance_exists(o_cullingController))
+            {
+                if (ds_list_find_index(o_cullingController.deactivatedInstancesList, _ti) >= 0)
+                {
+                    _gone = 0;
+                }
+            }
+        }
+        if (_gone)
+        {
+            ds_list_add(_tq, "27|" + ds_list_find_value(_tln, _tz) + "|0|0|0|");
+            ds_list_delete(_tls, _tz);
+            ds_list_delete(_tld, _tz);
+            ds_list_delete(_tln, _tz);
+        }
+    }
+    with (o_burning_decails)
+    {
+        if (!variable_instance_exists(id, "coop_t"))
+        {
+            coop_t = 1;
+            if (!_quiet && ds_list_size(_tq) < 200)
+            {
+                ds_list_add(_tq, "26|" + string(round(x)) + "|" + string(round(y)) + "|0|0|0|");
+            }
+        }
+    }
     with (o_mark_spell_damage)
     {
         if (!variable_instance_exists(id, "coop_t"))
@@ -431,22 +491,34 @@ if (coop_same && instance_exists(o_player))
             {
                 var _ff = 0;
                 var _ou = "0";
-                if (instance_exists(owner))
+                var _ow = owner;
+                for (var _hop = 0; _hop < 3; _hop++)
                 {
-                    if (is_player(owner))
+                    if (instance_exists(_ow))
+                    {
+                        if (!is_player(_ow) && !object_is_ancestor(_ow.object_index, o_unit) && variable_instance_exists(_ow, "owner"))
+                        {
+                            if (instance_exists(_ow.owner))
+                            {
+                                _ow = _ow.owner;
+                            }
+                        }
+                    }
+                }
+                if (!_lead)
+                {
+                    _ff = 1;
+                }
+                if (instance_exists(_ow))
+                {
+                    if (is_player(_ow))
                     {
                         _ff = 1;
                     }
-                    else
+                    else if (object_is_ancestor(_ow.object_index, o_unit))
                     {
-                        _ou = string(real(owner));
-                        if (!_lead)
-                        {
-                            if (ds_map_exists(_back, _ou))
-                            {
-                                _ou = ds_map_find_value(_back, _ou);
-                            }
-                        }
+                        _ff = 0;
+                        _ou = string(real(_ow));
                     }
                 }
                 var _dm = 0;
@@ -463,6 +535,17 @@ if (coop_same && instance_exists(o_player))
                 }
             }
         }
+        if (coop_a && !variable_instance_exists(id, "coop_k"))
+        {
+            coop_k = 1;
+            var _kn = object_get_name(object_index);
+            if (string_pos("," + _kn + ",", ",o_p_fire,o_acidpool,o_coals_and_embers_tile,") > 0 && duration > 0)
+            {
+                ds_list_add(_tls, id);
+                ds_list_add(_tld, duration);
+                ds_list_add(_tln, _kn + "|" + string(floor(x / 26) * 10000 + floor(y / 26)));
+            }
+        }
         if (coop_a)
         {
             delay = (floor(x / 26) == _pcx && floor(y / 26) == _pcy);
@@ -473,4 +556,7 @@ if (coop_same && instance_exists(o_player))
 else
 {
     t_on = 0;
+    ds_list_clear(tl_id);
+    ds_list_clear(tl_d);
+    ds_list_clear(tl_n);
 }

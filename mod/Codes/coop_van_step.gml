@@ -149,33 +149,84 @@ if (!ds_exists(global.caravanStashDataList1, 2) || !ds_exists(global.caravanStas
 {
     exit;
 }
+var _box = o_coop_box.id;
 if (instance_exists(o_stash_inventory))
 {
-    if (_link && o_coop_box.ghost_open == "stash")
+    var _quiet = current_time - _net.coop_last_seen;
+    var _near = (_net.coop_state >= 2 && _quiet < 30000);
+    var _wait = 0;
+    if (_near && string_pos(";stash;", _box.ghost_open) > 0)
     {
         st_tie += 1;
-        if (!st_open || (!_net.coop_leader && st_tie > 30))
+        if (!st_open || (!_net.coop_leader && st_tie > 3))
         {
-            st_open = 0;
-            if (o_coop_box.open_key == "stash")
-            {
-                o_coop_box.open_key = "";
-            }
-            _net.coop_dbg = "Your friend is looking in the stash, wait";
-            with (o_stash_inventory)
-            {
-                event_user(2);
-            }
+            _wait = 1;
         }
     }
     else
     {
         st_tie = 0;
-        st_open = 1;
+        if (!st_open)
+        {
+            if (_near && _quiet > 2000)
+            {
+                _wait = 1;
+            }
+            for (var _q = 1; _q <= 4; _q++)
+            {
+                if (ds_map_exists(_box.pend, "stash" + string(_q)))
+                {
+                    _wait = 1;
+                }
+            }
+        }
     }
-    if (st_open)
+    if (!_wait)
     {
-        o_coop_box.open_key = "stash";
+        st_open = 1;
+        _box.ok_st = "stash";
+        exit;
+    }
+    st_open = 0;
+    st_tick = 0;
+    _box.ok_st = "";
+    _net.coop_dbg = "Your friend is looking in the stash, wait";
+    var _junk = ds_list_create();
+    with (o_stash_inventory)
+    {
+        stashList = _junk;
+    }
+    if (instance_exists(o_stash_inventory_right) && instance_exists(o_inventory_categories_menu))
+    {
+        with (o_inventory_categories_menu)
+        {
+            categoryEvent = 1;
+            event_user(0);
+        }
+    }
+    with (o_stash_inventory_right)
+    {
+        closeLeftMenu = false;
+    }
+    with (o_stash_inventory)
+    {
+        event_user(2);
+    }
+    ds_list_destroy(_junk);
+    var _say = "Your friend is using the caravan stash, wait a moment";
+    if (global.language == 1)
+    {
+        _say = "Друг ещё не закончил с хранилищем каравана, подожди немного";
+    }
+    if (current_time - st_say > 1500 && instance_exists(o_coop_hud))
+    {
+        st_say = current_time;
+        with (o_coop_hud)
+        {
+            lg_busy = 1;
+            scr_actionsLogUpdate(_say);
+            lg_busy = 0;
+        }
     }
     exit;
 }
@@ -183,11 +234,18 @@ if (st_open)
 {
     st_open = 0;
     st_tick = 0;
+    _box.hold += "stash;";
+    _box.hold_t = current_time;
+    _box.hold_n = 0;
 }
 st_tie = 0;
-if (o_coop_box.open_key == "stash")
+_box.ok_st = "";
+for (var _r = 1; _r <= 4; _r++)
 {
-    o_coop_box.open_key = "";
+    if (ds_map_exists(_box.pend, "stash" + string(_r)))
+    {
+        st_tick = 0;
+    }
 }
 var _want = 1;
 if (_net.coop_leader)
@@ -206,46 +264,75 @@ for (var _n = 1; _n <= 4; _n++)
 {
     var _key = "stash" + string(_n);
     var _var = "caravanStashDataList" + string(_n);
+    var _w = st_wrap[_n];
     var _got = 0;
-    if (ds_map_exists(o_coop_box.pend, _key))
+    var _js = "";
+    var _md = "";
+    for (var _pass = 0; _pass < 2; _pass++)
     {
-        var _in = json_decode(ds_map_find_value(o_coop_box.pend, _key));
-        ds_map_delete(o_coop_box.pend, _key);
-        if (_in >= 0)
+        var _list = variable_global_get(_var);
+        if (ds_map_exists(_w, "l"))
         {
-            if (ds_map_is_list(_in, "l"))
+            if (ds_map_find_value(_w, "l") != _list)
             {
-                var _new = ds_map_find_value(_in, "l");
-                ds_map_delete(global.saveDataMap, _var);
-                ds_map_add_list(global.saveDataMap, _var, _new);
-                variable_global_set(_var, _new);
-                _got = 1;
-                _net.coop_dbg = "stash updated by friend";
+                ds_map_delete(_w, "l");
+            }
+        }
+        if (!ds_map_exists(_w, "l"))
+        {
+            ds_map_add_list(_w, "l", _list);
+        }
+        _js = json_encode(_w);
+        _md = md5_string_utf8(_js);
+        if (_pass == 0 && ds_map_exists(_box.pend, _key))
+        {
+            var _txt = ds_map_find_value(_box.pend, _key);
+            ds_map_delete(_box.pend, _key);
+            var _at = ds_list_find_index(_box.q_key, _key);
+            var _mine = (_md != st_md[_n] && !_all && st_md[_n] != "");
+            if (_net.coop_leader && (_at >= 0 || (_box.b_buf >= 0 && _box.b_acked != _box.b_id && _box.b_key == _key)))
+            {
+                _mine = 1;
+            }
+            if (_mine)
+            {
+                with (o_coop_act)
+                {
+                    lg_text = "stash " + string(_n) + ": both changed it, my version stays";
+                    event_user(8);
+                }
+            }
+            else
+            {
+                var _in = json_decode(_txt);
+                if (_in >= 0)
+                {
+                    if (ds_map_is_list(_in, "l"))
+                    {
+                        if (_at >= 0)
+                        {
+                            ds_list_delete(_box.q_key, _at);
+                            ds_list_delete(_box.q_js, _at);
+                        }
+                        ds_map_delete(_w, "l");
+                        var _new = ds_map_find_value(_in, "l");
+                        ds_map_delete(global.saveDataMap, _var);
+                        ds_map_add_list(global.saveDataMap, _var, _new);
+                        variable_global_set(_var, _new);
+                        _got = 1;
+                        _net.coop_dbg = "stash updated by friend";
+                    }
+                }
             }
         }
     }
-    var _list = variable_global_get(_var);
-    var _w = st_wrap[_n];
-    if (ds_map_exists(_w, "l"))
-    {
-        if (ds_map_find_value(_w, "l") != _list)
-        {
-            ds_map_delete(_w, "l");
-        }
-    }
-    if (!ds_map_exists(_w, "l"))
-    {
-        ds_map_add_list(_w, "l", _list);
-    }
-    var _js = json_encode(_w);
-    var _md = md5_string_utf8(_js);
     if (_md != st_md[_n])
     {
         st_md[_n] = _md;
         if (!_got && !_all)
         {
-            ds_list_add(o_coop_box.q_key, _key);
-            ds_list_add(o_coop_box.q_js, _js);
+            ds_list_add(_box.q_key, _key);
+            ds_list_add(_box.q_js, _js);
             _net.coop_dbg = "stash shared";
         }
     }
